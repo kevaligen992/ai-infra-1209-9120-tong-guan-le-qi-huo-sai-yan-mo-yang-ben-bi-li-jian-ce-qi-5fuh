@@ -1,0 +1,428 @@
+{
+  "description": "Leak inspection scenarios: (A) single air-gun chip spike must not move baseline/trip; (B) zero-rework precision shift with persistent near-zero baseline rise must be detected; (C) one faulty station is isolated from healthy stations.",
+  "exp_id": "EXP_MONEL_MICRON_FIT",
+  "reference_utc": "2026-12-01T00:00:00Z",
+  "control_arm": "ctrl_standard_paste",
+  "expected_weights": {
+    "ctrl_standard_paste": 0.5,
+    "treat_diamond_slurry": 0.5
+  },
+  "batch_id": "BATCH-STATION-FAULT-20261130",
+  "auto_trip": false,
+  "airseal_observations": [
+    {
+      "obs_id": "MS-1-00",
+      "station_id": "LEAK-ST-01",
+      "arm_id": "arm_01",
+      "recorded_utc": "2026-11-03T10:00:00Z",
+      "chamber_pa": 100000.2,
+      "leak_kpa_per_min": 0.18,
+      "reworked_30d": false
+    },
+    {
+      "obs_id": "MS-1-01",
+      "station_id": "LEAK-ST-01",
+      "arm_id": "arm_01",
+      "recorded_utc": "2026-11-05T22:00:00Z",
+      "chamber_pa": 100000.20999999999,
+      "leak_kpa_per_min": 0.19,
+      "reworked_30d": false
+    },
+    {
+      "obs_id": "MS-1-02",
+      "station_id": "LEAK-ST-01",
+      "arm_id": "arm_01",
+      "recorded_utc": "2026-11-08T10:00:00Z",
+      "chamber_pa": 100000.22,
+      "leak_kpa_per_min": 0.2,
+      "reworked_30d": false
+    },
+    {
+      "obs_id": "MS-1-03",
+      "station_id": "LEAK-ST-01",
+      "arm_id": "arm_01",
+      "recorded_utc": "2026-11-10T22:00:00Z",
+      "chamber_pa": 100000.23,
+      "leak_kpa_per_min": 0.21,
+      "reworked_30d": false
+    },
+    {
+      "obs_id": "MS-1-04",
+      "station_id": "LEAK-ST-01",
+      "arm_id": "arm_01",
+      "recorded_utc": "2026-11-13T10:00:00Z",
+      "chamber_pa": 100000.23999999999,
+      "leak_kpa_per_min": 0.18,
+      "reworked_30d": false
+    },
+    {
+      "obs_id": "MS-1-05",
+      "station_id": "LEAK-ST-01",
+      "arm_id": "arm_01",
+      "recorded_utc": "2026-11-15T22:00:00Z",
+      "chamber_pa": 100000.25,
+      "leak_kpa_per_min": 0.19,
+      "reworked_30d": false
+    },
+    {
+      "obs_id": "MS-1-06",
+      "station_id": "LEAK-ST-01",
+      "arm_id": "arm_01",
+      "recorded_utc": "2026-11-18T10:00:00Z",
+      "chamber_pa": 100000.26,
+      "leak_kpa_per_min": 0.2,
+      "reworked_30d": false
+    },
+    {
+      "obs_id": "MS-1-07",
+      "station_id": "LEAK-ST-01",
+      "arm_id": "arm_01",
+      "recorded_utc": "2026-11-20T22:00:00Z",
+      "chamber_pa": 100000.27,
+      "leak_kpa_per_min": 0.21,
+      "reworked_30d": false
+    },
+    {
+      "obs_id": "MS-1-08",
+      "station_id": "LEAK-ST-01",
+      "arm_id": "arm_01",
+      "recorded_utc": "2026-11-23T10:00:00Z",
+      "chamber_pa": 100000.28,
+      "leak_kpa_per_min": 0.18,
+      "reworked_30d": false
+    },
+    {
+      "obs_id": "MS-1-09",
+      "station_id": "LEAK-ST-01",
+      "arm_id": "arm_01",
+      "recorded_utc": "2026-11-25T22:00:00Z",
+      "chamber_pa": 100000.29,
+      "leak_kpa_per_min": 0.19,
+      "reworked_30d": false
+    },
+    {
+      "obs_id": "MS-2-00",
+      "station_id": "LEAK-ST-02",
+      "arm_id": "arm_02",
+      "recorded_utc": "2026-11-03T10:00:00Z",
+      "chamber_pa": 100000.2,
+      "leak_kpa_per_min": 0.18,
+      "reworked_30d": false
+    },
+    {
+      "obs_id": "MS-2-01",
+      "station_id": "LEAK-ST-02",
+      "arm_id": "arm_02",
+      "recorded_utc": "2026-11-05T22:00:00Z",
+      "chamber_pa": 100000.20999999999,
+      "leak_kpa_per_min": 0.19,
+      "reworked_30d": false
+    },
+    {
+      "obs_id": "MS-2-02",
+      "station_id": "LEAK-ST-02",
+      "arm_id": "arm_02",
+      "recorded_utc": "2026-11-08T10:00:00Z",
+      "chamber_pa": 100000.22,
+      "leak_kpa_per_min": 0.2,
+      "reworked_30d": false
+    },
+    {
+      "obs_id": "MS-2-03",
+      "station_id": "LEAK-ST-02",
+      "arm_id": "arm_02",
+      "recorded_utc": "2026-11-10T22:00:00Z",
+      "chamber_pa": 100000.23,
+      "leak_kpa_per_min": 0.21,
+      "reworked_30d": false
+    },
+    {
+      "obs_id": "MS-2-04",
+      "station_id": "LEAK-ST-02",
+      "arm_id": "arm_02",
+      "recorded_utc": "2026-11-13T10:00:00Z",
+      "chamber_pa": 100000.23999999999,
+      "leak_kpa_per_min": 0.18,
+      "reworked_30d": false
+    },
+    {
+      "obs_id": "MS-2-05",
+      "station_id": "LEAK-ST-02",
+      "arm_id": "arm_02",
+      "recorded_utc": "2026-11-15T22:00:00Z",
+      "chamber_pa": 100000.25,
+      "leak_kpa_per_min": 0.19,
+      "reworked_30d": false
+    },
+    {
+      "obs_id": "MS-2-06",
+      "station_id": "LEAK-ST-02",
+      "arm_id": "arm_02",
+      "recorded_utc": "2026-11-18T10:00:00Z",
+      "chamber_pa": 100000.26,
+      "leak_kpa_per_min": 0.2,
+      "reworked_30d": false
+    },
+    {
+      "obs_id": "MS-2-07",
+      "station_id": "LEAK-ST-02",
+      "arm_id": "arm_02",
+      "recorded_utc": "2026-11-20T22:00:00Z",
+      "chamber_pa": 100000.27,
+      "leak_kpa_per_min": 0.21,
+      "reworked_30d": false
+    },
+    {
+      "obs_id": "MS-2-08",
+      "station_id": "LEAK-ST-02",
+      "arm_id": "arm_02",
+      "recorded_utc": "2026-11-23T10:00:00Z",
+      "chamber_pa": 100000.28,
+      "leak_kpa_per_min": 0.18,
+      "reworked_30d": false
+    },
+    {
+      "obs_id": "MS-2-09",
+      "station_id": "LEAK-ST-02",
+      "arm_id": "arm_02",
+      "recorded_utc": "2026-11-25T22:00:00Z",
+      "chamber_pa": 100000.29,
+      "leak_kpa_per_min": 0.19,
+      "reworked_30d": false
+    },
+    {
+      "obs_id": "MS-3-00",
+      "station_id": "LEAK-ST-03",
+      "arm_id": "arm_03",
+      "recorded_utc": "2026-11-03T10:00:00Z",
+      "chamber_pa": 100000.2,
+      "leak_kpa_per_min": 0.18,
+      "reworked_30d": false
+    },
+    {
+      "obs_id": "MS-3-01",
+      "station_id": "LEAK-ST-03",
+      "arm_id": "arm_03",
+      "recorded_utc": "2026-11-05T22:00:00Z",
+      "chamber_pa": 100000.20999999999,
+      "leak_kpa_per_min": 0.19,
+      "reworked_30d": false
+    },
+    {
+      "obs_id": "MS-3-02",
+      "station_id": "LEAK-ST-03",
+      "arm_id": "arm_03",
+      "recorded_utc": "2026-11-08T10:00:00Z",
+      "chamber_pa": 100000.22,
+      "leak_kpa_per_min": 0.2,
+      "reworked_30d": false
+    },
+    {
+      "obs_id": "MS-3-03",
+      "station_id": "LEAK-ST-03",
+      "arm_id": "arm_03",
+      "recorded_utc": "2026-11-10T22:00:00Z",
+      "chamber_pa": 100000.23,
+      "leak_kpa_per_min": 0.21,
+      "reworked_30d": false
+    },
+    {
+      "obs_id": "MS-3-04",
+      "station_id": "LEAK-ST-03",
+      "arm_id": "arm_03",
+      "recorded_utc": "2026-11-13T10:00:00Z",
+      "chamber_pa": 100000.23999999999,
+      "leak_kpa_per_min": 0.18,
+      "reworked_30d": false
+    },
+    {
+      "obs_id": "MS-3-05",
+      "station_id": "LEAK-ST-03",
+      "arm_id": "arm_03",
+      "recorded_utc": "2026-11-15T22:00:00Z",
+      "chamber_pa": 100000.25,
+      "leak_kpa_per_min": 0.19,
+      "reworked_30d": false
+    },
+    {
+      "obs_id": "MS-3-06",
+      "station_id": "LEAK-ST-03",
+      "arm_id": "arm_03",
+      "recorded_utc": "2026-11-18T10:00:00Z",
+      "chamber_pa": 100000.26,
+      "leak_kpa_per_min": 0.2,
+      "reworked_30d": false
+    },
+    {
+      "obs_id": "MS-3-07",
+      "station_id": "LEAK-ST-03",
+      "arm_id": "arm_03",
+      "recorded_utc": "2026-11-20T22:00:00Z",
+      "chamber_pa": 100000.27,
+      "leak_kpa_per_min": 0.21,
+      "reworked_30d": false
+    },
+    {
+      "obs_id": "MS-3-08",
+      "station_id": "LEAK-ST-03",
+      "arm_id": "arm_03",
+      "recorded_utc": "2026-11-23T10:00:00Z",
+      "chamber_pa": 100000.28,
+      "leak_kpa_per_min": 0.18,
+      "reworked_30d": false
+    },
+    {
+      "obs_id": "MS-3-09",
+      "station_id": "LEAK-ST-03",
+      "arm_id": "arm_03",
+      "recorded_utc": "2026-11-25T22:00:00Z",
+      "chamber_pa": 100000.29,
+      "leak_kpa_per_min": 0.19,
+      "reworked_30d": false
+    },
+    {
+      "obs_id": "MS-4-00",
+      "station_id": "LEAK-ST-04",
+      "arm_id": "arm_04",
+      "recorded_utc": "2026-11-03T10:00:00Z",
+      "chamber_pa": 100000.2,
+      "leak_kpa_per_min": 0.18,
+      "reworked_30d": false
+    },
+    {
+      "obs_id": "MS-4-01",
+      "station_id": "LEAK-ST-04",
+      "arm_id": "arm_04",
+      "recorded_utc": "2026-11-05T22:00:00Z",
+      "chamber_pa": 100000.20999999999,
+      "leak_kpa_per_min": 0.19,
+      "reworked_30d": false
+    },
+    {
+      "obs_id": "MS-4-02",
+      "station_id": "LEAK-ST-04",
+      "arm_id": "arm_04",
+      "recorded_utc": "2026-11-08T10:00:00Z",
+      "chamber_pa": 100000.22,
+      "leak_kpa_per_min": 0.2,
+      "reworked_30d": false
+    },
+    {
+      "obs_id": "MS-4-03",
+      "station_id": "LEAK-ST-04",
+      "arm_id": "arm_04",
+      "recorded_utc": "2026-11-10T22:00:00Z",
+      "chamber_pa": 100000.23,
+      "leak_kpa_per_min": 0.21,
+      "reworked_30d": false
+    },
+    {
+      "obs_id": "MS-4-04",
+      "station_id": "LEAK-ST-04",
+      "arm_id": "arm_04",
+      "recorded_utc": "2026-11-13T10:00:00Z",
+      "chamber_pa": 100000.23999999999,
+      "leak_kpa_per_min": 0.18,
+      "reworked_30d": false
+    },
+    {
+      "obs_id": "MS-4-05",
+      "station_id": "LEAK-ST-04",
+      "arm_id": "arm_04",
+      "recorded_utc": "2026-11-15T22:00:00Z",
+      "chamber_pa": 100000.25,
+      "leak_kpa_per_min": 0.19,
+      "reworked_30d": false
+    },
+    {
+      "obs_id": "MS-4-06",
+      "station_id": "LEAK-ST-04",
+      "arm_id": "arm_04",
+      "recorded_utc": "2026-11-18T10:00:00Z",
+      "chamber_pa": 100000.26,
+      "leak_kpa_per_min": 0.2,
+      "reworked_30d": false
+    },
+    {
+      "obs_id": "MS-4-07",
+      "station_id": "LEAK-ST-04",
+      "arm_id": "arm_04",
+      "recorded_utc": "2026-11-20T22:00:00Z",
+      "chamber_pa": 100000.27,
+      "leak_kpa_per_min": 0.21,
+      "reworked_30d": false
+    },
+    {
+      "obs_id": "MS-4-08",
+      "station_id": "LEAK-ST-04",
+      "arm_id": "arm_04",
+      "recorded_utc": "2026-11-23T10:00:00Z",
+      "chamber_pa": 100000.28,
+      "leak_kpa_per_min": 0.18,
+      "reworked_30d": false
+    },
+    {
+      "obs_id": "MS-4-09",
+      "station_id": "LEAK-ST-04",
+      "arm_id": "arm_04",
+      "recorded_utc": "2026-11-25T22:00:00Z",
+      "chamber_pa": 100000.29,
+      "leak_kpa_per_min": 0.19,
+      "reworked_30d": false
+    },
+    {
+      "obs_id": "MS-FAULT-00",
+      "station_id": "LEAK-ST-SENSOR-FAULT",
+      "arm_id": "arm_fault",
+      "recorded_utc": "2026-11-04T10:00:00Z",
+      "chamber_pa": 100000.0,
+      "leak_kpa_per_min": null,
+      "reworked_30d": false
+    },
+    {
+      "obs_id": "MS-FAULT-01",
+      "station_id": "LEAK-ST-SENSOR-FAULT",
+      "arm_id": "arm_fault",
+      "recorded_utc": "2026-11-08T10:00:00Z",
+      "chamber_pa": 100000.0,
+      "leak_kpa_per_min": null,
+      "reworked_30d": false
+    },
+    {
+      "obs_id": "MS-FAULT-02",
+      "station_id": "LEAK-ST-SENSOR-FAULT",
+      "arm_id": "arm_fault",
+      "recorded_utc": "2026-11-12T10:00:00Z",
+      "chamber_pa": 100000.0,
+      "leak_kpa_per_min": null,
+      "reworked_30d": false
+    },
+    {
+      "obs_id": "MS-FAULT-03",
+      "station_id": "LEAK-ST-SENSOR-FAULT",
+      "arm_id": "arm_fault",
+      "recorded_utc": "2026-11-16T10:00:00Z",
+      "chamber_pa": 100000.0,
+      "leak_kpa_per_min": null,
+      "reworked_30d": false
+    },
+    {
+      "obs_id": "MS-FAULT-04",
+      "station_id": "LEAK-ST-SENSOR-FAULT",
+      "arm_id": "arm_fault",
+      "recorded_utc": "2026-11-20T10:00:00Z",
+      "chamber_pa": 100000.0,
+      "leak_kpa_per_min": null,
+      "reworked_30d": false
+    },
+    {
+      "obs_id": "MS-FAULT-05",
+      "station_id": "LEAK-ST-SENSOR-FAULT",
+      "arm_id": "arm_fault",
+      "recorded_utc": "2026-11-24T10:00:00Z",
+      "chamber_pa": 100000.0,
+      "leak_kpa_per_min": null,
+      "reworked_30d": false
+    }
+  ]
+}

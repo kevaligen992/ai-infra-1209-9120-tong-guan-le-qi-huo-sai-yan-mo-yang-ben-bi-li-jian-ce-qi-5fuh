@@ -6,6 +6,7 @@ import os
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any, Sequence
+from urllib.parse import parse_qs, urlparse
 
 from .brass_exp_registry import VersionConflictError
 from .piston_ab_ledger import LedgerTamperError
@@ -16,9 +17,10 @@ ROUTE_CATALOG: tuple[dict[str, str], ...] = (
     {"method": "GET", "path": "/healthz", "summary": "Service liveness and vault status"},
     {"method": "GET", "path": "/routes", "summary": "Registered HTTP API route catalog"},
     {"method": "GET", "path": "/api/v1/brass/policy", "summary": "Active experiment snapshots and config hashes"},
+    {"method": "GET", "path": "/api/v1/brass/leak/sheet", "summary": "Fetch an issued reviewable leak inspection sheet by batch_key/batch_id"},
     {"method": "POST", "path": "/api/v1/brass/assign", "summary": "Orthogonal A/B dispatch and OOD probe"},
-    {"method": "POST", "path": "/api/v1/brass/airseal/monitor", "summary": "SRM chi-square and Welford leakage check"},
-    {"method": "POST", "path": "/api/v1/brass/breaker/evaluate", "summary": "30-day rework breaker and auto-trip rollback"},
+    {"method": "POST", "path": "/api/v1/brass/airseal/monitor", "summary": "SRM chi-square and Welford leakage check with robust leak sheet"},
+    {"method": "POST", "path": "/api/v1/brass/breaker/evaluate", "summary": "30-day rework breaker, robust leak sheet and auto-trip rollback"},
     {"method": "POST", "path": "/api/v1/brass/eval/uplift", "summary": "Shifted LogSumExp and CUPED uplift report"},
     {"method": "POST", "path": "/api/v1/brass/policy/publish", "summary": "Optimistic-lock experiment publish"},
     {"method": "POST", "path": "/api/v1/brass/policy/rollback", "summary": "Optimistic-lock experiment rollback"},
@@ -56,7 +58,8 @@ def make_handler_class(pipeline: BrassLappingABPipeline) -> type[BaseHTTPRequest
             return parsed
 
         def do_GET(self) -> None:
-            path = self.path.split("?", 1)[0]
+            parsed_url = urlparse(self.path)
+            path = parsed_url.path
             if path == "/healthz":
                 status = pipeline.status_snapshot()
                 self._send_json(
@@ -71,6 +74,24 @@ def make_handler_class(pipeline: BrassLappingABPipeline) -> type[BaseHTTPRequest
                 return
             if path == "/routes":
                 self._send_json(HTTPStatus.OK, {"routes": list(ROUTE_CATALOG)})
+                return
+            if path == "/api/v1/brass/leak/sheet":
+                query = parse_qs(parsed_url.query)
+                batch_key = (query.get("batch_key") or query.get("batch_id") or [""])[0]
+                if not batch_key:
+                    self._send_json(
+                        HTTPStatus.BAD_REQUEST,
+                        {"error": "BAD_REQUEST", "detail": "batch_key or batch_id query parameter required"},
+                    )
+                    return
+                sheet = pipeline.get_issued_leak_sheet(batch_key)
+                if sheet is None:
+                    self._send_json(
+                        HTTPStatus.NOT_FOUND,
+                        {"error": "LEAK_SHEET_NOT_FOUND", "batch_key": batch_key},
+                    )
+                    return
+                self._send_json(HTTPStatus.OK, sheet)
                 return
             if path == "/api/v1/brass/policy":
                 self._send_json(HTTPStatus.OK, pipeline.status_snapshot())
@@ -99,6 +120,12 @@ def make_handler_class(pipeline: BrassLappingABPipeline) -> type[BaseHTTPRequest
                         reference_utc=str(body["reference_utc"]),
                         srm_counts_override=body.get("srm_counts"),
                         auto_trip=False,
+                        batch_id=(
+                            body.get("batch_id")
+                            or body.get("submission_id")
+                            or body.get("idempotency_key")
+                        ),
+                        default_station_id=body.get("station_id") or body.get("station"),
                     )
                     self._send_json(HTTPStatus.OK, result)
                     return
@@ -111,6 +138,12 @@ def make_handler_class(pipeline: BrassLappingABPipeline) -> type[BaseHTTPRequest
                         reference_utc=str(body["reference_utc"]),
                         srm_counts_override=body.get("srm_counts"),
                         auto_trip=bool(body.get("auto_trip", True)),
+                        batch_id=(
+                            body.get("batch_id")
+                            or body.get("submission_id")
+                            or body.get("idempotency_key")
+                        ),
+                        default_station_id=body.get("station_id") or body.get("station"),
                     )
                     self._send_json(HTTPStatus.OK, result)
                     return

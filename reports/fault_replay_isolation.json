@@ -1,0 +1,28 @@
+{
+  "mode": "fault_replay",
+  "records": 8200,
+  "verdict": "COMPLETED_WITH_STATION_FAULT",
+  "alert": true,
+  "station_status": {
+    "LEAK-ST-01": "OK",
+    "LEAK-ST-02": "OK",
+    "LEAK-ST-03": "OK",
+    "LEAK-ST-04": "OK",
+    "LEAK-ST-FAULT": "NO_VALID_DATA"
+  },
+  "fault_station_ids": [
+    "LEAK-ST-FAULT"
+  ],
+  "healthy_stations_ok": [
+    "LEAK-ST-01",
+    "LEAK-ST-02",
+    "LEAK-ST-03",
+    "LEAK-ST-04"
+  ],
+  "isolation_ok": true,
+  "fault_station_reason_codes": [
+    "STATION_NO_VALID_DATA"
+  ],
+  "sheet_id": "LS-fault-replay-drill-821a3b0631",
+  "content_hash": "821a3b0631ce4e10"
+}

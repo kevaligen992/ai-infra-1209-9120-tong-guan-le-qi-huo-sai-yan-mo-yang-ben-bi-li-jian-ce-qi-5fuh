@@ -52,6 +52,7 @@ class ArmReworkSummary:
     wilson_lower: float
     wilson_upper: float
     mean_leak_kpa_min: float
+    robust_excluded_spike_count: int = 0
 
     def to_dict(self) -> dict[str, object]:
         return {
@@ -62,6 +63,7 @@ class ArmReworkSummary:
             "wilson_lower": self.wilson_lower,
             "wilson_upper": self.wilson_upper,
             "mean_leak_kpa_min": self.mean_leak_kpa_min,
+            "robust_excluded_spike_count": self.robust_excluded_spike_count,
         }
 
 
@@ -97,6 +99,8 @@ class BreakerDecision:
     excluded_outside_window: int
     rollback_directive: RollbackDirective | None = None
     reason_codes: tuple[str, ...] = field(default_factory=tuple)
+    spike_event_ids: tuple[str, ...] = ()
+    extra_trip_reasons: tuple[str, ...] = ()
 
     def to_dict(self) -> dict[str, object]:
         return {
@@ -110,4 +114,6 @@ class BreakerDecision:
             "excluded_outside_window": self.excluded_outside_window,
             "rollback_directive": self.rollback_directive.to_dict() if self.rollback_directive else None,
             "reason_codes": list(self.reason_codes),
+            "spike_event_ids": list(self.spike_event_ids),
+            "extra_trip_reasons": list(self.extra_trip_reasons),
         }

@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import dataclasses
 import json
+import math
 import os
 from pathlib import Path
 from typing import Any, Mapping, Sequence
@@ -11,6 +13,7 @@ from .brass_req_router import ArmSpec, BrassRequestRouter, ExperimentWindowSpec,
 from .brass_wal_vault import BrassWalVault
 from .horn_oos_probe import FeatureStatRef, HornOosProbeService, OodProbeInput
 from .horn_uplift_eval import HornUpliftEvalService, UpliftSample
+from .leak_inspection import DISPOSITION_INVALID, LeakInspectionPolicy, LeakInspectionService
 from .lapping_cap_breaker import BreakerPolicy, LappingCapBreakerService, ReworkEvent
 from .piston_ab_ledger import PistonAbLedgerService
 from .piston_ortho_matrix import LayerCandidate, MutexDirective, PistonOrthoMatrixService
@@ -18,6 +21,27 @@ from .piston_ortho_matrix import LayerCandidate, MutexDirective, PistonOrthoMatr
 
 def _default_repo_root() -> Path:
     return Path(__file__).resolve().parents[2]
+
+
+def _station_id_from_raw(item: Mapping[str, Any], default: str = "default_station") -> str:
+    for key in ("station_id", "station", "workstation_id", "station_code", "bench_id", "machine_id"):
+        value = item.get(key)
+        if value is not None and str(value).strip():
+            return str(value)
+    return default
+
+
+def _safe_float(value: Any) -> float:
+    """宽松数值解析：None/空串/不可解析/Inf 统一为 NaN，交由稳健层标记为非法读数。"""
+    if value is None or value == "":
+        return float("nan")
+    try:
+        result = float(value)
+    except (TypeError, ValueError):
+        return float("nan")
+    if not math.isfinite(result):
+        return float("nan")
+    return result
 
 
 class BrassLappingABPipeline:
@@ -61,6 +85,10 @@ class BrassLappingABPipeline:
             wilson_z=float(bp_raw.get("wilson_z", 1.96)),
         )
         self._cap_breaker = LappingCapBreakerService(policy=self._breaker_policy, initial_config_hash="seed-v1")
+
+        sheet_raw = self._policy_cfg.get("leak_inspection_policy", {})
+        self._leak_policy = LeakInspectionPolicy.from_mapping(sheet_raw)
+        self._leak_inspector = LeakInspectionService(vault=self._vault, policy=self._leak_policy)
 
         up_raw = self._policy_cfg.get("uplift_policy", {})
         self._uplift_eval = HornUpliftEvalService(temperature=float(up_raw.get("temperature", 1.15)))
@@ -107,6 +135,14 @@ class BrassLappingABPipeline:
     @property
     def cap_breaker(self) -> LappingCapBreakerService:
         return self._cap_breaker
+
+    @property
+    def leak_inspector(self) -> LeakInspectionService:
+        return self._leak_inspector
+
+    def get_issued_leak_sheet(self, batch_key: str) -> dict[str, Any] | None:
+        sheet = self._leak_inspector.get_issued_sheet(batch_key)
+        return sheet.to_dict() if sheet is not None else None
 
     @property
     def uplift_eval(self) -> HornUpliftEvalService:
@@ -304,15 +340,19 @@ class BrassLappingABPipeline:
         reference_utc: str,
         srm_counts_override: Mapping[str, int] | None = None,
         auto_trip: bool = True,
+        batch_id: str | None = None,
+        default_station_id: str | None = None,
     ) -> dict[str, Any]:
+        station_default = str(default_station_id).strip() if default_station_id and str(default_station_id).strip() else "default_station"
         observations = [
             AirsealObservation(
                 obs_id=str(item["obs_id"]),
-                arm_id=str(item["arm_id"]),
+                arm_id=str(item.get("arm_id") or "default_arm"),
                 recorded_utc=str(item["recorded_utc"]),
-                chamber_pa=float(item["chamber_pa"]),
-                leak_kpa_per_min=float(item["leak_kpa_per_min"]),
+                chamber_pa=_safe_float(item.get("chamber_pa", 100000.0)),
+                leak_kpa_per_min=_safe_float(item.get("leak_kpa_per_min")),
                 reworked_30d=bool(item.get("reworked_30d", False)),
+                station_id=_station_id_from_raw(item, station_default),
             )
             for item in observations_raw
         ]
@@ -337,12 +377,105 @@ class BrassLappingABPipeline:
             )
             for obs in observations
         ]
-        breaker_decision = self._cap_breaker.evaluate_breaker(
+
+        # 1) 签发（或幂等回读）可复查检漏单：稳健基线、毛刺剔除、持续回升判定、批次留痕。
+        submission = self._leak_inspector.submit_batch(
+            exp_id=exp_id,
+            reference_utc=reference_utc,
+            records=observations,
+            batch_id=batch_id,
+        )
+        sheet = submission.sheet
+
+        # 2) 台账只登记一次签发凭证；同 entry_id 重试由哈希链台账幂等返回原记录。
+        ledger_sheet_entry = self._ledger.append_entry(
+            entry_id=submission.ledger_entry_id,
+            event_kind="LEAK_INSPECTION_SHEET_ISSUED",
+            payload={
+                "sheet_id": sheet.sheet_id,
+                "batch_key": sheet.batch_key,
+                "content_hash": sheet.content_hash,
+                "policy_fingerprint": sheet.policy_fingerprint,
+                "verdict": sheet.verdict,
+                "alert": sheet.alert,
+                "received_count": sheet.received_count,
+                "valid_count": sheet.valid_count,
+                "spike_count": sheet.spike_count,
+                "idempotent_replay": submission.idempotent_replay,
+                "new_sample_count": submission.new_sample_count,
+                "stored_sample_count": submission.stored_sample_count,
+                "reason_codes": list(sheet.reason_codes),
+            },
+            config_hash=self._ledger.config_hash,
+            recorded_utc=sheet.issued_utc,
+        )
+
+        # 3) 原始熔断决策（不经稳健化）保留为复查对照，入口与历史行为完全一致。
+        raw_decision = self._cap_breaker.evaluate_breaker(
             exp_id=exp_id,
             control_arm=control_arm,
             events=events,
             reference_utc=reference_utc,
         )
+
+        # 4) 稳健化熔断决策：确认的单点毛刺与非法读数不进入漏率均值；持续回升越限
+        #    沿同一熔断入口追加理由并触发既有回切/广播/台账链路。
+        invalid_obs_ids = [
+            disp.obs_id
+            for station in sheet.stations
+            for channel in station.channels
+            for disp in channel.dispositions
+            if disp.disposition == DISPOSITION_INVALID
+        ]
+        robust_excluded_ids = tuple(
+            dict.fromkeys([*sheet.confirmed_spike_obs_ids, *invalid_obs_ids])
+        )
+
+        breach_reasons: list[str] = []
+        breach_arm_ids: list[str] = []
+        for station in sheet.stations:
+            for channel in station.channels:
+                if channel.drift.breach:
+                    breach_ref = f"{station.station_id}/{channel.arm_id}"
+                    breach_reasons.append(
+                        f"PERSISTENT_LEAK_RISE_BREACH:{breach_ref}:"
+                        f"recent_median={channel.drift.recent_median:.4f},"
+                        f"delta={channel.drift.rise_delta:.4f},"
+                        f"tail_n={channel.drift.tail_elevated_count}"
+                    )
+                    if channel.arm_id not in breach_arm_ids:
+                        breach_arm_ids.append(channel.arm_id)
+
+        breaker_decision = self._cap_breaker.evaluate_breaker(
+            exp_id=exp_id,
+            control_arm=control_arm,
+            events=events,
+            reference_utc=reference_utc,
+            spike_event_ids=robust_excluded_ids,
+            extra_trip_reasons=breach_reasons,
+            extra_trip_arms=breach_arm_ids,
+        )
+
+        # 预警级漂移码透传到熔断决策原因中（不改变 tripped），保证同一入口可复查。
+        watch_codes = [
+            code
+            for code in sheet.reason_codes
+            if code in {
+                "PERSISTENT_LEAK_RISE_DETECTED",
+                "NEAR_ZERO_BASELINE_PERSISTENT_RISE",
+                "DRIFT_INSUFFICIENT_HISTORY",
+                "STATION_NO_VALID_DATA",
+                "STATION_PROCESSING_FAULT",
+            }
+            and code not in breaker_decision.reason_codes
+        ]
+        if watch_codes and not breaker_decision.tripped:
+            breaker_output = dataclasses.replace(
+                breaker_decision,
+                reason_codes=tuple(breaker_decision.reason_codes) + tuple(watch_codes),
+            )
+        else:
+            breaker_output = breaker_decision
 
         transition_dict: dict[str, Any] | None = None
         ledger_trip_dict: dict[str, Any] | None = None
@@ -363,19 +496,30 @@ class BrassLappingABPipeline:
                     "new_config_hash": transition.new_config_hash,
                     "control_arm": transition.snapshot.control_arm,
                     "reason_codes": list(breaker_decision.reason_codes),
+                    "leak_sheet_id": sheet.sheet_id,
+                    "leak_sheet_content_hash": sheet.content_hash,
                 },
                 config_hash=transition.new_config_hash,
                 recorded_utc=reference_utc,
             )
             ledger_trip_dict = trip_entry.to_dict()
 
+        sheet_dict = sheet.to_dict()
         return {
             "exp_id": exp_id,
             "monitor": monitor_report.to_dict(),
             "srm_override": srm_override.to_dict() if srm_override else None,
-            "breaker": breaker_decision.to_dict(),
+            "breaker": breaker_output.to_dict(),
+            "breaker_raw": raw_decision.to_dict(),
+            "leak_sheet": sheet_dict,
+            # 别名兼容不同调用方对“检漏单”的命名。
+            "leak_inspection_sheet": sheet_dict,
+            "inspection_sheet": sheet_dict,
+            "leak_sheet_submission": submission.to_dict(),
+            "leak_sheet_replay": submission.idempotent_replay,
             "registry_transition": transition_dict,
             "ledger_trip_entry": ledger_trip_dict,
+            "ledger_sheet_entry": ledger_sheet_entry.to_dict(),
         }
 
     def evaluate_uplift(

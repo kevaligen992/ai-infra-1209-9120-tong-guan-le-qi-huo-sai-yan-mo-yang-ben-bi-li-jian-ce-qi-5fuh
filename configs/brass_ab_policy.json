@@ -13,6 +13,24 @@
     "max_mean_leak_kpa_min": 0.48,
     "wilson_z": 1.96
   },
+  "leak_inspection_policy": {
+    "spike_robust_z": 3.5,
+    "robust_scale_floor_kpa_min": 0.01,
+    "spike_run_max_len": 1,
+    "spike_context_points": 4,
+    "spike_context_z": 1.5,
+    "persist_min_points": 4,
+    "drift_recent_days": 7.0,
+    "drift_recent_min_points": 4,
+    "drift_recent_points": 6,
+    "drift_min_samples": 8,
+    "drift_min_span_days": 2.0,
+    "drift_min_delta_kpa_min": 0.03,
+    "drift_min_slope_kpa_min_per_day": 0.001,
+    "drift_min_recent_level_kpa_min": 0.06,
+    "drift_trip_level_kpa_min": 0.48,
+    "drift_breach_delta_kpa_min": 0.2
+  },
   "uplift_policy": {
     "temperature": 1.15,
     "ood_energy_threshold": -1.8,

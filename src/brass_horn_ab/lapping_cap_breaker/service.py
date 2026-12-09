@@ -23,7 +23,7 @@ class LappingCapBreakerService:
         self._policy = policy or BreakerPolicy()
         self._config_hash = initial_config_hash
         self._lock = threading.RLock()
-        self._cache: dict[tuple[str, str, str, str], BreakerDecision] = {}
+        self._cache: dict[tuple[object, ...], BreakerDecision] = {}
         self._invalidation_log: list[dict[str, str]] = []
 
     @property
@@ -92,26 +92,28 @@ class LappingCapBreakerService:
 
     @staticmethod
     def _events_digest(events: Sequence[ReworkEvent], policy: BreakerPolicy) -> str:
-        payload = json.dumps(
-            {
-                "policy": policy.to_dict(),
-                "events": sorted(
-                    [
-                        (
-                            e.event_id,
-                            e.exp_id,
-                            e.arm_id,
-                            e.recorded_utc,
-                            round(e.leak_kpa_per_min, 6),
-                            e.reworked_30d,
-                        )
-                        for e in events
-                    ]
-                ),
-            },
-            sort_keys=True,
-        )
-        return hashlib.sha256(payload.encode("utf-8")).hexdigest()[:16]
+        """Order-independent content fingerprint in O(n) time and O(1) auxiliary space.
+
+        旧实现把全部事件排序成元组列表再 ``json.dumps(sort_keys=True)``，十万件
+        回放时每次缓存键计算都要支付排序与整单序列化成本。这里对每条事件做
+        独立 SHA-256 后以 128 位求和累积（保留重复样本的多重性），与事件顺序无关。
+        """
+        policy_fp = hashlib.sha256(
+            json.dumps(policy.to_dict(), sort_keys=True, separators=(",", ":")).encode("utf-8")
+        ).digest()
+        accumulator = 0
+        mask128 = (1 << 128) - 1
+        for event in events:
+            line = (
+                f"{event.event_id}\x1f{event.exp_id}\x1f{event.arm_id}\x1f"
+                f"{event.recorded_utc}\x1f{round(event.leak_kpa_per_min, 6)!r}\x1f"
+                f"{1 if event.reworked_30d else 0}"
+            ).encode("utf-8")
+            event_hash = int.from_bytes(hashlib.sha256(line).digest(), "big")
+            accumulator = (accumulator + event_hash) & mask128
+        return hashlib.sha256(
+            policy_fp + accumulator.to_bytes(16, byteorder="big")
+        ).hexdigest()[:16]
 
     def evaluate_breaker(
         self,
@@ -120,13 +122,34 @@ class LappingCapBreakerService:
         events: Sequence[ReworkEvent],
         reference_utc: str,
         use_cache: bool = True,
+        spike_event_ids: Sequence[str] | None = None,
+        extra_trip_reasons: Sequence[str] = (),
+        extra_trip_arms: Sequence[str] = (),
     ) -> BreakerDecision:
+        spike_id_set = frozenset(spike_event_ids or ())
+        extra_reason_tuple = tuple(extra_trip_reasons)
+        extra_arm_tuple = tuple(dict.fromkeys(a for a in extra_trip_arms if a))
+        robust_fp = hashlib.sha256(
+            (
+                ",".join(sorted(spike_id_set))
+                + "|"
+                + "|".join(extra_reason_tuple)
+                + "|"
+                + "|".join(extra_arm_tuple)
+            ).encode("utf-8")
+        ).hexdigest()[:12]
         with self._lock:
             active_hash = self._config_hash
             active_policy = self._policy
             ref_dt = self._parse_utc(reference_utc)
             ref_norm = ref_dt.strftime("%Y-%m-%dT%H:%M:%SZ")
-            cache_key = (active_hash, exp_id, ref_norm, self._events_digest(events, active_policy))
+            cache_key = (
+                active_hash,
+                exp_id,
+                ref_norm,
+                self._events_digest(events, active_policy),
+                robust_fp,
+            )
             if use_cache and cache_key in self._cache:
                 cached = self._cache[cache_key]
                 return BreakerDecision(
@@ -140,6 +163,8 @@ class LappingCapBreakerService:
                     excluded_outside_window=cached.excluded_outside_window,
                     rollback_directive=cached.rollback_directive,
                     reason_codes=cached.reason_codes,
+                    spike_event_ids=cached.spike_event_ids,
+                    extra_trip_reasons=cached.extra_trip_reasons,
                 )
 
         window_start = ref_dt - timedelta(days=active_policy.window_days)
@@ -162,7 +187,15 @@ class LappingCapBreakerService:
             reworks = sum(1 for item in arm_events if item.reworked_30d)
             rate = reworks / float(n) if n > 0 else 0.0
             low, high = self.wilson_interval(reworks, n, z=active_policy.wilson_z)
-            mean_leak = sum(item.leak_kpa_per_min for item in arm_events) / float(n) if n > 0 else 0.0
+            # 稳健化漏率均值：经检漏单确认的单点毛刺不参与基线/护栏均值，
+            # 但返工计数与最小样本门限仍按全部窗口记录保守统计。
+            leak_events = [item for item in arm_events if item.event_id not in spike_id_set]
+            excluded_spikes = n - len(leak_events)
+            mean_leak = (
+                sum(item.leak_kpa_per_min for item in leak_events) / float(len(leak_events))
+                if leak_events
+                else 0.0
+            )
             summary = ArmReworkSummary(
                 arm_id=arm_id,
                 sample_count=n,
@@ -171,6 +204,7 @@ class LappingCapBreakerService:
                 wilson_lower=round(low, 6),
                 wilson_upper=round(high, 6),
                 mean_leak_kpa_min=round(mean_leak, 6),
+                robust_excluded_spike_count=excluded_spikes,
             )
             summaries.append(summary)
             if arm_id == control_arm:
@@ -206,6 +240,15 @@ class LappingCapBreakerService:
                 tripped_arms.append(summary.arm_id)
 
         tripped = bool(tripped_arms)
+        # 检漏单确认的持续回升越限，经同一熔断入口追加为熔断理由与故障臂，
+        # 复用既有 RollbackDirective / 乐观锁 / 台账广播链路。
+        if extra_reason_tuple:
+            reasons.extend(extra_reason_tuple)
+            for arm in extra_arm_tuple:
+                if arm not in tripped_arms:
+                    tripped_arms.append(arm)
+            tripped = True
+
         directive: RollbackDirective | None = None
         if tripped:
             directive = RollbackDirective(
@@ -231,6 +274,8 @@ class LappingCapBreakerService:
             excluded_outside_window=excluded,
             rollback_directive=directive,
             reason_codes=tuple(reasons),
+            spike_event_ids=tuple(sorted(spike_id_set)),
+            extra_trip_reasons=extra_reason_tuple,
         )
 
         with self._lock:

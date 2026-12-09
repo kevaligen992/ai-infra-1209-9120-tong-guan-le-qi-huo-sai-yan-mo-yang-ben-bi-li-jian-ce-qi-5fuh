@@ -1,0 +1,122 @@
+{
+  "description": "Leak inspection scenarios: (A) single air-gun chip spike must not move baseline/trip; (B) zero-rework precision shift with persistent near-zero baseline rise must be detected; (C) one faulty station is isolated from healthy stations.",
+  "exp_id": "EXP_MONEL_MICRON_FIT",
+  "reference_utc": "2026-12-01T00:00:00Z",
+  "control_arm": "ctrl_standard_paste",
+  "expected_weights": {
+    "ctrl_standard_paste": 0.5,
+    "treat_diamond_slurry": 0.5
+  },
+  "batch_id": "BATCH-AIRGUN-SPIKE-20261130",
+  "auto_trip": true,
+  "airseal_observations": [
+    {
+      "obs_id": "ASG-001",
+      "station_id": "LEAK-ST-AIRGUN",
+      "arm_id": "treat_diamond_slurry",
+      "recorded_utc": "2026-11-02T10:00:00Z",
+      "chamber_pa": 100000.1,
+      "leak_kpa_per_min": 0.19,
+      "reworked_30d": false
+    },
+    {
+      "obs_id": "ASG-002",
+      "station_id": "LEAK-ST-AIRGUN",
+      "arm_id": "treat_diamond_slurry",
+      "recorded_utc": "2026-11-04T10:00:00Z",
+      "chamber_pa": 100000.11,
+      "leak_kpa_per_min": 0.21,
+      "reworked_30d": false
+    },
+    {
+      "obs_id": "ASG-003",
+      "station_id": "LEAK-ST-AIRGUN",
+      "arm_id": "treat_diamond_slurry",
+      "recorded_utc": "2026-11-06T10:00:00Z",
+      "chamber_pa": 100000.12,
+      "leak_kpa_per_min": 0.2,
+      "reworked_30d": false
+    },
+    {
+      "obs_id": "ASG-004",
+      "station_id": "LEAK-ST-AIRGUN",
+      "arm_id": "treat_diamond_slurry",
+      "recorded_utc": "2026-11-08T10:00:00Z",
+      "chamber_pa": 100000.13,
+      "leak_kpa_per_min": 0.22,
+      "reworked_30d": false
+    },
+    {
+      "obs_id": "ASG-005",
+      "station_id": "LEAK-ST-AIRGUN",
+      "arm_id": "treat_diamond_slurry",
+      "recorded_utc": "2026-11-10T10:00:00Z",
+      "chamber_pa": 100000.14,
+      "leak_kpa_per_min": 0.18,
+      "reworked_30d": false
+    },
+    {
+      "obs_id": "ASG-006",
+      "station_id": "LEAK-ST-AIRGUN",
+      "arm_id": "treat_diamond_slurry",
+      "recorded_utc": "2026-11-12T10:00:00Z",
+      "chamber_pa": 100000.15,
+      "leak_kpa_per_min": 0.2,
+      "reworked_30d": false
+    },
+    {
+      "obs_id": "ASG-007",
+      "station_id": "LEAK-ST-AIRGUN",
+      "arm_id": "treat_diamond_slurry",
+      "recorded_utc": "2026-11-14T10:00:00Z",
+      "chamber_pa": 100000.16,
+      "leak_kpa_per_min": 0.21,
+      "reworked_30d": false
+    },
+    {
+      "obs_id": "ASG-008",
+      "station_id": "LEAK-ST-AIRGUN",
+      "arm_id": "treat_diamond_slurry",
+      "recorded_utc": "2026-11-16T10:00:00Z",
+      "chamber_pa": 100000.17,
+      "leak_kpa_per_min": 0.19,
+      "reworked_30d": false
+    },
+    {
+      "obs_id": "ASG-009",
+      "station_id": "LEAK-ST-AIRGUN",
+      "arm_id": "treat_diamond_slurry",
+      "recorded_utc": "2026-11-18T10:00:00Z",
+      "chamber_pa": 100000.18,
+      "leak_kpa_per_min": 0.22,
+      "reworked_30d": false
+    },
+    {
+      "obs_id": "ASG-SPIKE-001",
+      "station_id": "LEAK-ST-AIRGUN",
+      "arm_id": "treat_diamond_slurry",
+      "recorded_utc": "2026-11-20T10:00:00Z",
+      "chamber_pa": 100000.99,
+      "leak_kpa_per_min": 4.0,
+      "reworked_30d": false
+    },
+    {
+      "obs_id": "ASG-010",
+      "station_id": "LEAK-ST-AIRGUN",
+      "arm_id": "treat_diamond_slurry",
+      "recorded_utc": "2026-11-22T10:00:00Z",
+      "chamber_pa": 100000.19,
+      "leak_kpa_per_min": 0.2,
+      "reworked_30d": false
+    },
+    {
+      "obs_id": "ASG-011",
+      "station_id": "LEAK-ST-AIRGUN",
+      "arm_id": "treat_diamond_slurry",
+      "recorded_utc": "2026-11-24T10:00:00Z",
+      "chamber_pa": 100000.2,
+      "leak_kpa_per_min": 0.21,
+      "reworked_30d": false
+    }
+  ]
+}

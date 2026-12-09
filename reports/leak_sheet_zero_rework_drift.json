@@ -1,0 +1,565 @@
+{
+  "schema_version": "leak-inspection-sheet-v1",
+  "sheet_id": "LS-BATCH-PRECISION-DRIFT-20261130-fc4b745af0",
+  "batch_key": "BATCH-PRECISION-DRIFT-20261130",
+  "exp_id": "EXP_MONEL_MICRON_FIT",
+  "reference_utc": "2026-12-01T00:00:00Z",
+  "issued_utc": "2026-12-09T01:52:15Z",
+  "policy_fingerprint": "fc2408948e1f8449",
+  "content_hash": "fc4b745af026df27",
+  "verdict": "PERSISTENT_RISE_WATCH",
+  "alert": true,
+  "received_count": 30,
+  "valid_count": 30,
+  "spike_count": 0,
+  "station_count": 1,
+  "confirmed_spike_obs_ids": [],
+  "drift_detected_arms": [
+    "LEAK-ST-PRECISION-TEMP/constant_temp_grind"
+  ],
+  "drift_breach_arms": [],
+  "fault_station_ids": [],
+  "reason_codes": [
+    "PERSISTENT_LEAK_RISE_DETECTED",
+    "NEAR_ZERO_BASELINE_PERSISTENT_RISE"
+  ],
+  "policy": {
+    "spike_robust_z": 3.5,
+    "robust_scale_floor_kpa_min": 0.01,
+    "spike_run_max_len": 1,
+    "spike_context_points": 4,
+    "spike_context_z": 1.5,
+    "persist_min_points": 4,
+    "drift_recent_days": 7.0,
+    "drift_recent_min_points": 4,
+    "drift_recent_points": 6,
+    "drift_min_samples": 8,
+    "drift_min_span_days": 2.0,
+    "drift_min_delta_kpa_min": 0.03,
+    "drift_min_slope_kpa_min_per_day": 0.001,
+    "drift_min_recent_level_kpa_min": 0.06,
+    "drift_trip_level_kpa_min": 0.48,
+    "drift_breach_delta_kpa_min": 0.2
+  },
+  "stations": [
+    {
+      "station_id": "LEAK-ST-PRECISION-TEMP",
+      "status": "OK",
+      "fault_code": null,
+      "received_count": 30,
+      "valid_count": 30,
+      "spike_count": 0,
+      "persistent_rise_count": 9,
+      "reason_codes": [
+        "PERSISTENT_LEAK_RISE_DETECTED",
+        "NEAR_ZERO_BASELINE_PERSISTENT_RISE"
+      ],
+      "channels": [
+        {
+          "station_id": "LEAK-ST-PRECISION-TEMP",
+          "arm_id": "constant_temp_grind",
+          "status": "OK",
+          "fault_code": null,
+          "received_count": 30,
+          "valid_count": 30,
+          "baseline_median_kpa_min": 0.02,
+          "robust_scale_kpa_min": 0.01,
+          "spike_count": 0,
+          "persistent_rise_count": 9,
+          "spike_obs_ids": [],
+          "drift": {
+            "detected": true,
+            "breach": false,
+            "reason_codes": [
+              "PERSISTENT_LEAK_RISE_DETECTED",
+              "NEAR_ZERO_BASELINE_PERSISTENT_RISE"
+            ],
+            "early_baseline_median": 0.018,
+            "recent_median": 0.1185,
+            "tail_median": 0.105,
+            "rise_delta": 0.087,
+            "slope_kpa_min_per_day": 0.00448699,
+            "tail_elevated_count": 10,
+            "persistent_run_length": 9,
+            "recent_point_count": 8,
+            "early_point_count": 22
+          },
+          "reason_codes": [
+            "PERSISTENT_LEAK_RISE_DETECTED",
+            "NEAR_ZERO_BASELINE_PERSISTENT_RISE"
+          ],
+          "records": [
+            {
+              "obs_id": "PG-001",
+              "station_id": "LEAK-ST-PRECISION-TEMP",
+              "arm_id": "constant_temp_grind",
+              "recorded_utc": "2026-11-01T08:00:00Z",
+              "value_kpa_min": 0.012,
+              "disposition": "NORMAL",
+              "reason_code": "LEAK_RECORD_ACCEPTED",
+              "robust_z": 0.8,
+              "evidence": {
+                "robust_center_kpa_min": 0.02,
+                "robust_scale_kpa_min": 0.01,
+                "run_length": 0
+              }
+            },
+            {
+              "obs_id": "PG-002",
+              "station_id": "LEAK-ST-PRECISION-TEMP",
+              "arm_id": "constant_temp_grind",
+              "recorded_utc": "2026-11-02T08:00:00Z",
+              "value_kpa_min": 0.018,
+              "disposition": "NORMAL",
+              "reason_code": "LEAK_RECORD_ACCEPTED",
+              "robust_z": 0.2,
+              "evidence": {
+                "robust_center_kpa_min": 0.02,
+                "robust_scale_kpa_min": 0.01,
+                "run_length": 0
+              }
+            },
+            {
+              "obs_id": "PG-003",
+              "station_id": "LEAK-ST-PRECISION-TEMP",
+              "arm_id": "constant_temp_grind",
+              "recorded_utc": "2026-11-03T08:00:00Z",
+              "value_kpa_min": 0.015,
+              "disposition": "NORMAL",
+              "reason_code": "LEAK_RECORD_ACCEPTED",
+              "robust_z": 0.5,
+              "evidence": {
+                "robust_center_kpa_min": 0.02,
+                "robust_scale_kpa_min": 0.01,
+                "run_length": 0
+              }
+            },
+            {
+              "obs_id": "PG-004",
+              "station_id": "LEAK-ST-PRECISION-TEMP",
+              "arm_id": "constant_temp_grind",
+              "recorded_utc": "2026-11-04T08:00:00Z",
+              "value_kpa_min": 0.022,
+              "disposition": "NORMAL",
+              "reason_code": "LEAK_RECORD_ACCEPTED",
+              "robust_z": 0.2,
+              "evidence": {
+                "robust_center_kpa_min": 0.02,
+                "robust_scale_kpa_min": 0.01,
+                "run_length": 0
+              }
+            },
+            {
+              "obs_id": "PG-005",
+              "station_id": "LEAK-ST-PRECISION-TEMP",
+              "arm_id": "constant_temp_grind",
+              "recorded_utc": "2026-11-05T08:00:00Z",
+              "value_kpa_min": 0.01,
+              "disposition": "NORMAL",
+              "reason_code": "LEAK_RECORD_ACCEPTED",
+              "robust_z": 1.0,
+              "evidence": {
+                "robust_center_kpa_min": 0.02,
+                "robust_scale_kpa_min": 0.01,
+                "run_length": 0
+              }
+            },
+            {
+              "obs_id": "PG-006",
+              "station_id": "LEAK-ST-PRECISION-TEMP",
+              "arm_id": "constant_temp_grind",
+              "recorded_utc": "2026-11-06T08:00:00Z",
+              "value_kpa_min": 0.02,
+              "disposition": "NORMAL",
+              "reason_code": "LEAK_RECORD_ACCEPTED",
+              "robust_z": 0.0,
+              "evidence": {
+                "robust_center_kpa_min": 0.02,
+                "robust_scale_kpa_min": 0.01,
+                "run_length": 0
+              }
+            },
+            {
+              "obs_id": "PG-007",
+              "station_id": "LEAK-ST-PRECISION-TEMP",
+              "arm_id": "constant_temp_grind",
+              "recorded_utc": "2026-11-07T08:00:00Z",
+              "value_kpa_min": 0.016,
+              "disposition": "NORMAL",
+              "reason_code": "LEAK_RECORD_ACCEPTED",
+              "robust_z": 0.4,
+              "evidence": {
+                "robust_center_kpa_min": 0.02,
+                "robust_scale_kpa_min": 0.01,
+                "run_length": 0
+              }
+            },
+            {
+              "obs_id": "PG-008",
+              "station_id": "LEAK-ST-PRECISION-TEMP",
+              "arm_id": "constant_temp_grind",
+              "recorded_utc": "2026-11-08T08:00:00Z",
+              "value_kpa_min": 0.024,
+              "disposition": "NORMAL",
+              "reason_code": "LEAK_RECORD_ACCEPTED",
+              "robust_z": 0.4,
+              "evidence": {
+                "robust_center_kpa_min": 0.02,
+                "robust_scale_kpa_min": 0.01,
+                "run_length": 0
+              }
+            },
+            {
+              "obs_id": "PG-009",
+              "station_id": "LEAK-ST-PRECISION-TEMP",
+              "arm_id": "constant_temp_grind",
+              "recorded_utc": "2026-11-09T08:00:00Z",
+              "value_kpa_min": 0.014,
+              "disposition": "NORMAL",
+              "reason_code": "LEAK_RECORD_ACCEPTED",
+              "robust_z": 0.6,
+              "evidence": {
+                "robust_center_kpa_min": 0.02,
+                "robust_scale_kpa_min": 0.01,
+                "run_length": 0
+              }
+            },
+            {
+              "obs_id": "PG-010",
+              "station_id": "LEAK-ST-PRECISION-TEMP",
+              "arm_id": "constant_temp_grind",
+              "recorded_utc": "2026-11-10T08:00:00Z",
+              "value_kpa_min": 0.019,
+              "disposition": "NORMAL",
+              "reason_code": "LEAK_RECORD_ACCEPTED",
+              "robust_z": 0.1,
+              "evidence": {
+                "robust_center_kpa_min": 0.02,
+                "robust_scale_kpa_min": 0.01,
+                "run_length": 0
+              }
+            },
+            {
+              "obs_id": "PG-011",
+              "station_id": "LEAK-ST-PRECISION-TEMP",
+              "arm_id": "constant_temp_grind",
+              "recorded_utc": "2026-11-11T08:00:00Z",
+              "value_kpa_min": 0.017,
+              "disposition": "NORMAL",
+              "reason_code": "LEAK_RECORD_ACCEPTED",
+              "robust_z": 0.3,
+              "evidence": {
+                "robust_center_kpa_min": 0.02,
+                "robust_scale_kpa_min": 0.01,
+                "run_length": 0
+              }
+            },
+            {
+              "obs_id": "PG-012",
+              "station_id": "LEAK-ST-PRECISION-TEMP",
+              "arm_id": "constant_temp_grind",
+              "recorded_utc": "2026-11-12T08:00:00Z",
+              "value_kpa_min": 0.021,
+              "disposition": "NORMAL",
+              "reason_code": "LEAK_RECORD_ACCEPTED",
+              "robust_z": 0.1,
+              "evidence": {
+                "robust_center_kpa_min": 0.02,
+                "robust_scale_kpa_min": 0.01,
+                "run_length": 0
+              }
+            },
+            {
+              "obs_id": "PG-013",
+              "station_id": "LEAK-ST-PRECISION-TEMP",
+              "arm_id": "constant_temp_grind",
+              "recorded_utc": "2026-11-13T08:00:00Z",
+              "value_kpa_min": 0.013,
+              "disposition": "NORMAL",
+              "reason_code": "LEAK_RECORD_ACCEPTED",
+              "robust_z": 0.7,
+              "evidence": {
+                "robust_center_kpa_min": 0.02,
+                "robust_scale_kpa_min": 0.01,
+                "run_length": 0
+              }
+            },
+            {
+              "obs_id": "PG-014",
+              "station_id": "LEAK-ST-PRECISION-TEMP",
+              "arm_id": "constant_temp_grind",
+              "recorded_utc": "2026-11-14T08:00:00Z",
+              "value_kpa_min": 0.022,
+              "disposition": "NORMAL",
+              "reason_code": "LEAK_RECORD_ACCEPTED",
+              "robust_z": 0.2,
+              "evidence": {
+                "robust_center_kpa_min": 0.02,
+                "robust_scale_kpa_min": 0.01,
+                "run_length": 0
+              }
+            },
+            {
+              "obs_id": "PG-015",
+              "station_id": "LEAK-ST-PRECISION-TEMP",
+              "arm_id": "constant_temp_grind",
+              "recorded_utc": "2026-11-15T08:00:00Z",
+              "value_kpa_min": 0.018,
+              "disposition": "NORMAL",
+              "reason_code": "LEAK_RECORD_ACCEPTED",
+              "robust_z": 0.2,
+              "evidence": {
+                "robust_center_kpa_min": 0.02,
+                "robust_scale_kpa_min": 0.01,
+                "run_length": 0
+              }
+            },
+            {
+              "obs_id": "PG-016",
+              "station_id": "LEAK-ST-PRECISION-TEMP",
+              "arm_id": "constant_temp_grind",
+              "recorded_utc": "2026-11-16T08:00:00Z",
+              "value_kpa_min": 0.015,
+              "disposition": "NORMAL",
+              "reason_code": "LEAK_RECORD_ACCEPTED",
+              "robust_z": 0.5,
+              "evidence": {
+                "robust_center_kpa_min": 0.02,
+                "robust_scale_kpa_min": 0.01,
+                "run_length": 0
+              }
+            },
+            {
+              "obs_id": "PG-017",
+              "station_id": "LEAK-ST-PRECISION-TEMP",
+              "arm_id": "constant_temp_grind",
+              "recorded_utc": "2026-11-17T08:00:00Z",
+              "value_kpa_min": 0.02,
+              "disposition": "NORMAL",
+              "reason_code": "LEAK_RECORD_ACCEPTED",
+              "robust_z": 0.0,
+              "evidence": {
+                "robust_center_kpa_min": 0.02,
+                "robust_scale_kpa_min": 0.01,
+                "run_length": 0
+              }
+            },
+            {
+              "obs_id": "PG-018",
+              "station_id": "LEAK-ST-PRECISION-TEMP",
+              "arm_id": "constant_temp_grind",
+              "recorded_utc": "2026-11-18T08:00:00Z",
+              "value_kpa_min": 0.016,
+              "disposition": "NORMAL",
+              "reason_code": "LEAK_RECORD_ACCEPTED",
+              "robust_z": 0.4,
+              "evidence": {
+                "robust_center_kpa_min": 0.02,
+                "robust_scale_kpa_min": 0.01,
+                "run_length": 0
+              }
+            },
+            {
+              "obs_id": "PG-019",
+              "station_id": "LEAK-ST-PRECISION-TEMP",
+              "arm_id": "constant_temp_grind",
+              "recorded_utc": "2026-11-19T08:00:00Z",
+              "value_kpa_min": 0.012,
+              "disposition": "NORMAL",
+              "reason_code": "LEAK_RECORD_ACCEPTED",
+              "robust_z": 0.8,
+              "evidence": {
+                "robust_center_kpa_min": 0.02,
+                "robust_scale_kpa_min": 0.01,
+                "run_length": 0
+              }
+            },
+            {
+              "obs_id": "PG-020",
+              "station_id": "LEAK-ST-PRECISION-TEMP",
+              "arm_id": "constant_temp_grind",
+              "recorded_utc": "2026-11-20T08:00:00Z",
+              "value_kpa_min": 0.019,
+              "disposition": "NORMAL",
+              "reason_code": "LEAK_RECORD_ACCEPTED",
+              "robust_z": 0.1,
+              "evidence": {
+                "robust_center_kpa_min": 0.02,
+                "robust_scale_kpa_min": 0.01,
+                "run_length": 0
+              }
+            },
+            {
+              "obs_id": "PG-RISE-01",
+              "station_id": "LEAK-ST-PRECISION-TEMP",
+              "arm_id": "constant_temp_grind",
+              "recorded_utc": "2026-11-21T08:00:00Z",
+              "value_kpa_min": 0.045,
+              "disposition": "NORMAL",
+              "reason_code": "LEAK_RECORD_ACCEPTED",
+              "robust_z": 2.5,
+              "evidence": {
+                "robust_center_kpa_min": 0.02,
+                "robust_scale_kpa_min": 0.01,
+                "run_length": 0
+              }
+            },
+            {
+              "obs_id": "PG-RISE-02",
+              "station_id": "LEAK-ST-PRECISION-TEMP",
+              "arm_id": "constant_temp_grind",
+              "recorded_utc": "2026-11-22T08:00:00Z",
+              "value_kpa_min": 0.058,
+              "disposition": "PERSISTENT_RISE",
+              "reason_code": "PERSISTENT_LEAK_RISE_DETECTED",
+              "robust_z": 3.8,
+              "evidence": {
+                "robust_center_kpa_min": 0.02,
+                "robust_scale_kpa_min": 0.01,
+                "run_length": 9,
+                "context_z": 0.25,
+                "context_n": 4
+              }
+            },
+            {
+              "obs_id": "PG-RISE-03",
+              "station_id": "LEAK-ST-PRECISION-TEMP",
+              "arm_id": "constant_temp_grind",
+              "recorded_utc": "2026-11-23T08:00:00Z",
+              "value_kpa_min": 0.072,
+              "disposition": "PERSISTENT_RISE",
+              "reason_code": "PERSISTENT_LEAK_RISE_DETECTED",
+              "robust_z": 5.2,
+              "evidence": {
+                "robust_center_kpa_min": 0.02,
+                "robust_scale_kpa_min": 0.01,
+                "run_length": 9,
+                "context_z": 0.25,
+                "context_n": 4
+              }
+            },
+            {
+              "obs_id": "PG-RISE-04",
+              "station_id": "LEAK-ST-PRECISION-TEMP",
+              "arm_id": "constant_temp_grind",
+              "recorded_utc": "2026-11-24T08:00:00Z",
+              "value_kpa_min": 0.085,
+              "disposition": "PERSISTENT_RISE",
+              "reason_code": "PERSISTENT_LEAK_RISE_DETECTED",
+              "robust_z": 6.5,
+              "evidence": {
+                "robust_center_kpa_min": 0.02,
+                "robust_scale_kpa_min": 0.01,
+                "run_length": 9,
+                "context_z": 0.25,
+                "context_n": 4
+              }
+            },
+            {
+              "obs_id": "PG-RISE-05",
+              "station_id": "LEAK-ST-PRECISION-TEMP",
+              "arm_id": "constant_temp_grind",
+              "recorded_utc": "2026-11-25T08:00:00Z",
+              "value_kpa_min": 0.098,
+              "disposition": "PERSISTENT_RISE",
+              "reason_code": "PERSISTENT_LEAK_RISE_DETECTED",
+              "robust_z": 7.8,
+              "evidence": {
+                "robust_center_kpa_min": 0.02,
+                "robust_scale_kpa_min": 0.01,
+                "run_length": 9,
+                "context_z": 0.25,
+                "context_n": 4
+              }
+            },
+            {
+              "obs_id": "PG-RISE-06",
+              "station_id": "LEAK-ST-PRECISION-TEMP",
+              "arm_id": "constant_temp_grind",
+              "recorded_utc": "2026-11-26T08:00:00Z",
+              "value_kpa_min": 0.112,
+              "disposition": "PERSISTENT_RISE",
+              "reason_code": "PERSISTENT_LEAK_RISE_DETECTED",
+              "robust_z": 9.2,
+              "evidence": {
+                "robust_center_kpa_min": 0.02,
+                "robust_scale_kpa_min": 0.01,
+                "run_length": 9,
+                "context_z": 0.25,
+                "context_n": 4
+              }
+            },
+            {
+              "obs_id": "PG-RISE-07",
+              "station_id": "LEAK-ST-PRECISION-TEMP",
+              "arm_id": "constant_temp_grind",
+              "recorded_utc": "2026-11-27T08:00:00Z",
+              "value_kpa_min": 0.125,
+              "disposition": "PERSISTENT_RISE",
+              "reason_code": "PERSISTENT_LEAK_RISE_DETECTED",
+              "robust_z": 10.5,
+              "evidence": {
+                "robust_center_kpa_min": 0.02,
+                "robust_scale_kpa_min": 0.01,
+                "run_length": 9,
+                "context_z": 0.25,
+                "context_n": 4
+              }
+            },
+            {
+              "obs_id": "PG-RISE-08",
+              "station_id": "LEAK-ST-PRECISION-TEMP",
+              "arm_id": "constant_temp_grind",
+              "recorded_utc": "2026-11-28T08:00:00Z",
+              "value_kpa_min": 0.14,
+              "disposition": "PERSISTENT_RISE",
+              "reason_code": "PERSISTENT_LEAK_RISE_DETECTED",
+              "robust_z": 12.0,
+              "evidence": {
+                "robust_center_kpa_min": 0.02,
+                "robust_scale_kpa_min": 0.01,
+                "run_length": 9,
+                "context_z": 0.25,
+                "context_n": 4
+              }
+            },
+            {
+              "obs_id": "PG-RISE-09",
+              "station_id": "LEAK-ST-PRECISION-TEMP",
+              "arm_id": "constant_temp_grind",
+              "recorded_utc": "2026-11-29T08:00:00Z",
+              "value_kpa_min": 0.155,
+              "disposition": "PERSISTENT_RISE",
+              "reason_code": "PERSISTENT_LEAK_RISE_DETECTED",
+              "robust_z": 13.5,
+              "evidence": {
+                "robust_center_kpa_min": 0.02,
+                "robust_scale_kpa_min": 0.01,
+                "run_length": 9,
+                "context_z": 0.25,
+                "context_n": 4
+              }
+            },
+            {
+              "obs_id": "PG-RISE-10",
+              "station_id": "LEAK-ST-PRECISION-TEMP",
+              "arm_id": "constant_temp_grind",
+              "recorded_utc": "2026-11-30T08:00:00Z",
+              "value_kpa_min": 0.172,
+              "disposition": "PERSISTENT_RISE",
+              "reason_code": "PERSISTENT_LEAK_RISE_DETECTED",
+              "robust_z": 15.2,
+              "evidence": {
+                "robust_center_kpa_min": 0.02,
+                "robust_scale_kpa_min": 0.01,
+                "run_length": 9,
+                "context_z": 0.25,
+                "context_n": 4
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

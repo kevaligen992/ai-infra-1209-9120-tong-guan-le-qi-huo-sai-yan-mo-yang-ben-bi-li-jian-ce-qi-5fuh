@@ -11,6 +11,7 @@ class AirsealObservation:
     chamber_pa: float
     leak_kpa_per_min: float
     reworked_30d: bool = False
+    station_id: str = "default_station"
 
     def to_dict(self) -> dict[str, object]:
         return {
@@ -20,6 +21,7 @@ class AirsealObservation:
             "chamber_pa": self.chamber_pa,
             "leak_kpa_per_min": self.leak_kpa_per_min,
             "reworked_30d": self.reworked_30d,
+            "station_id": self.station_id,
         }
 
 

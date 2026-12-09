@@ -34,6 +34,15 @@
 - **乐观锁事务**：`publish_experiment`、`trip_circuit_breaker`、`rollback_experiment` 均在 SQLite WAL `BEGIN IMMEDIATE` 中核对 `expected_version == current_version`，不匹配则抛出 `VersionConflictError`（HTTP `409`）。
 - **SHA-256 哈希链**：每条台账记录以规范化 JSON `(seq_no, entry_id, event_kind, config_hash, prev_hash, recorded_utc, payload_json)` 计算 `entry_hash`；导出前强制调用 `verify_chain()`，若链断裂或载荷被篡改则拒绝导出并抛出 `LedgerTamperError`。
 
+### 1.7 可复查气密检漏单契约 (`leak_inspection`)
+- **沿用现有入口**：检漏单由既有 `BrassLappingABPipeline.evaluate_airseal_and_breaker`（CLI `breaker-check` / 新增 `leak-sheet`、HTTP `POST /api/v1/brass/breaker/evaluate` 与 `POST /api/v1/brass/airseal/monitor`）在原 SRM/Welford 监测与 30 日熔断之外签发，响应字段为 `leak_sheet`（别名 `leak_inspection_sheet` / `inspection_sheet`）；已签发单可经 `GET /api/v1/brass/leak/sheet?batch_key=...` 或 CLI `sheet-get --batch-key` 复查。
+- **批次幂等与不可改写**：批次键优先取显式 `batch_id` / `submission_id` / `idempotency_key` / `batch_key`，缺省时由 `(exp_id, reference_utc, 策略指纹, 规范化样本集合)` 的 SHA-256 派生 `auto:<hash20>`。SQLite 表 `leak_inspection_batches` 以 `batch_key` 为主键保存首次签发的不可变 `sheet_json`（含 `sheet_id`、`content_hash`、结论），`leak_batch_samples` 以 `(batch_key, obs_id)` 去重。同一批数据重试只回读原单：`leak_sheet_submission.idempotent_replay=true`、`new_sample_count=0`、`sheet_id/content_hash/verdict` 与首次完全一致；台账以 `entry_id=f"LEAK_SHEET:{sheet_id}"` 追加 `LEAK_INSPECTION_SHEET_ISSUED` 凭证，重复 `entry_id` 由哈希链台账幂等返回原记录，不新增链节。跨进程用同一 SQLite 库重试同样命中。
+- **稳健基线（单点毛刺不拖偏）**：按 `(station_id, arm_id)` 分组并以 `(recorded_utc, obs_id)` 确定性排序；稳健中心为中位数，稳健尺度 `scale = max(1.4826·MAD, robust_scale_floor_kpa_min=0.01)`，单个气枪吹屑超大毛刺对二者几乎无影响。Hampel 候选为 `|x - center| / scale ≥ spike_robust_z (3.5)`；再做游程分解与邻域上下文确认——候选点前后各 `spike_context_points=4` 个邻点的中位数稳健 z `≤ spike_context_z (1.5)` 时，长度 1 的孤立点（或长度 ≤2 且两侧回归基线的短游程）判为 `SPIKE_EXCLUDED`（原因码 `LEAK_SINGLE_POINT_SPIKE_SUPPRESSED` / `LEAK_GLITCH_RUN_SUPPRESSED`），其 `obs_id` 经 `LappingCapBreakerService.evaluate_breaker(spike_event_ids=...)` 从该臂**漏率均值**中剔除（返工计数、Wilson 区间与 `min_observations` 门限仍按全部窗口记录保守统计），因此单次毛刺既拖不偏基线也不能触发 `AIRSEAL_LEAK_SPIKE` 误停。
+- **贴零基线持续回升（不被抹成毛刺）**：早段由近 `drift_recent_days=7` 天切分（不足时回退末 `drift_recent_points=6` 点），尾部从末点向前统计连续高于 `early_median + max(0.5·drift_min_delta, 0.5·scale)` 的点数 `tail_elevated_count`，并以该抬升尾段中位数 `tail_median` 度量回升幅度。确认条件：样本数 `≥ drift_min_samples=8`、时间跨度 `≥ drift_min_span_days=2` 天（或 ≥16 点）、尾部连续抬升 `≥ persist_min_points=4`、`tail_delta ≥ drift_min_delta_kpa_min=0.03`，且 OLS 斜率 `≥ drift_min_slope_kpa_min_per_day=0.001` kPa/min/天或 `tail_median ≥ drift_min_recent_level_kpa_min=0.06`；命中输出 `PERSISTENT_LEAK_RISE_DETECTED`，早段中位数贴近零时附加 `NEAR_ZERO_BASELINE_PERSISTENT_RISE`。长度 ≥4 的候选游程或邻域本身抬升的破碎候选段一律判 `PERSISTENT_RISE` 保留；漂移确认后还有尾段保护网，将抬升尾段内残留的毛刺改判为持续回升。`breach` 条件为 `tail_median ≥ drift_trip_level_kpa_min (0.48)` 或 `tail_delta ≥ drift_breach_delta_kpa_min (0.20)`，此时沿同一熔断入口以 `extra_trip_reasons=["PERSISTENT_LEAK_RISE_BREACH:<station>/<arm>:..."]`、`extra_trip_arms=[<arm_id>]` 调用 `evaluate_breaker`，复用既有 `RollbackDirective`、SQLite 乐观锁熔断、`config_hash` 失效广播与 `BREAKER_TRIP_ROLLBACK` 台账链路；未越限为 `PERSISTENT_RISE_WATCH` 预警（不改变 `tripped`，原因码透传到 `breaker.reason_codes`）。
+- **故障工位隔离**：每个工位独立分析并在服务层捕获异常；读数为 `NaN/Inf/None/不可解析` 的记录标 `INVALID_NON_FINITE`，整工位无有效读数时状态 `NO_VALID_DATA`（原因码 `STATION_NO_VALID_DATA`），分析异常时状态 `FAULT`（`STATION_PROCESSING_FAULT:<station>:<Error>`）。任一工位故障只登记在该工位与 `fault_station_ids`，其余工位的基线、毛刺与漂移结论照常产出。检漏单总结论优先级：`PERSISTENT_RISE_BREACH` > `PERSISTENT_RISE_WATCH` > `ALL_STATIONS_FAULT` > `COMPLETED_WITH_STATION_FAULT` > `SPIKE_SUPPRESSED` > `STABLE`；`alert` 对预警/越限/工位故障为真。
+- **十万件回放性能与内存**：熔断缓存键的事件摘要改为 O(n) 时间、O(1) 辅助空间的顺序无关 128 位累加 SHA-256（替代旧实现的全量事件元组排序 + `json.dumps(sort_keys=True)`），十万事件 p99 尾时延降低约 40%–65%（`cli bench` 实测）。紧凑回放 `LeakInspectionService.replay_compact` 与签发单共用同一判定核心但不构造逐记录处置对象，十万件约 0.5 s；`tracemalloc` 峰值约为旧批量字典/全量 z/整单序列化参照实现的 0.45（峰值内存不增长）。完整可复查检漏单仍含全部逐记录 `dispositions` 与证据，十万件单次入口（含 SQLite 原子落库与样本批量写入）约 2–3 s。
+- **可复查产物**：检漏单为自描述 JSON（`schema_version=leak-inspection-sheet-v1`、`sheet_id`、`batch_key`、`content_hash`、`policy` 快照、工位/臂统计、漂移证据、毛刺明细、逐记录处置与 `evidence`），并可用 `render_sheet_markdown` 渲染中文《气密检漏单》；场景夹具 `sample_data/leak_sheet_scenarios.json` 与示例单据 `reports/leak_sheet_*.{json,md}`、`reports/bench_100k_replay.json`、`reports/fault_replay_isolation.json` 供复查。
+
 ## 2. 状态码与退化原因码清单
 | 代码 | 产生模块 | 含义 |
 |---|---|---|
@@ -49,3 +58,11 @@
 | `EMPTY_CONTROL_ARM` | `horn_oos_probe` | 对照组样本为空，安全中止增益计算 |
 | `ALL_NEGATIVE_ZERO_POSITIVE_SAFE` | `horn_oos_probe` | 切片全负样本无正例，精确率/召回率/F1 安全置 `0.0` |
 | `ENTRY_HASH_TAMPERED` | `piston_ab_ledger` | 台账载荷或元数据与 SHA-256 摘要不符，阻断原子导出 |
+| `LEAK_SINGLE_POINT_SPIKE_SUPPRESSED` | `leak_inspection` | 气枪吹屑等孤立单点毛刺经稳健基线+邻域确认后剔除，不进基线/漏率均值 |
+| `LEAK_GLITCH_RUN_SUPPRESSED` | `leak_inspection` | 两侧回归基线的极短毛刺游程整段剔除 |
+| `PERSISTENT_LEAK_RISE_DETECTED` | `leak_inspection` | 尾部连续抬升+幅度+斜率/水平联合确认的持续回升，保留为漂移证据 |
+| `PERSISTENT_LEAK_RISE_BREACH` | `leak_inspection` / `lapping_cap_breaker` | 持续回升达到护栏，沿既有熔断入口追加理由并触发回切 |
+| `NEAR_ZERO_BASELINE_PERSISTENT_RISE` | `leak_inspection` | 零返工贴零基线上的持续轻微回升被成功分辨 |
+| `STATION_NO_VALID_DATA` / `STATION_PROCESSING_FAULT` | `leak_inspection` | 单工位无有效读数或分析异常，故障隔离不影响其他工位 |
+| `LEAK_INSPECTION_SHEET_ISSUED` | `piston_ab_ledger` | 检漏单签发凭证台账事件（按 `LEAK_SHEET:<sheet_id>` 幂等） |
+| `LEAK_SHEET_NOT_FOUND` | CLI / HTTP | 按批次键复查已签发检漏单不存在（CLI 退出码 3 / HTTP 404） |

@@ -6,11 +6,35 @@ from pathlib import Path
 from typing import Sequence
 
 from .brass_req_router import ArmSpec, ExperimentWindowSpec
+from .leak_inspection import render_sheet_markdown
+from .leak_inspection.replay import benchmark_replay, run_fault_isolation_drill
 from .pipeline import BrassLappingABPipeline
 
 
 def _repo_root() -> Path:
     return Path(__file__).resolve().parents[2]
+
+
+def _write_review_sheet(result: dict[str, object], sheet_out: str, sheet_md: str) -> None:
+    sheet = result.get("leak_sheet")
+    if not isinstance(sheet, dict):
+        return
+    if sheet_out:
+        out_path = Path(sheet_out)
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out_path.write_text(json.dumps(sheet, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    if sheet_md:
+        md_path = Path(sheet_md)
+        md_path.parent.mkdir(parents=True, exist_ok=True)
+        md_path.write_text(render_sheet_markdown(sheet), encoding="utf-8")
+
+
+def _batch_id_from_raw(raw: dict[str, object]) -> str | None:
+    for key in ("batch_id", "submission_id", "idempotency_key", "batch_key"):
+        value = raw.get(key)
+        if value:
+            return str(value)
+    return None
 
 
 def _run_demo(pipeline: BrassLappingABPipeline) -> dict[str, object]:
@@ -97,13 +121,43 @@ def build_parser() -> argparse.ArgumentParser:
 
     breaker_cmd = subparsers.add_parser("breaker-check", help="Evaluate air-seal rework breaker from JSON payload")
     breaker_cmd.add_argument("--input", required=True, help="Path to air-seal observations JSON")
+    breaker_cmd.add_argument("--sheet-out", default="", help="Write reviewable leak sheet JSON to this path")
+    breaker_cmd.add_argument("--sheet-md", default="", help="Write human-readable leak sheet Markdown to this path")
+
+    sheet_cmd = subparsers.add_parser("leak-sheet", help="Issue (or idempotently replay) a reviewable leak inspection sheet")
+    sheet_cmd.add_argument("--input", required=True, help="Path to air-seal observations JSON payload")
+    sheet_cmd.add_argument("--out", default="", help="Write the leak sheet JSON to this path")
+    sheet_cmd.add_argument("--markdown", default="", help="Write the leak sheet as Markdown to this path")
+    sheet_cmd.add_argument("--auto-trip", dest="auto_trip", action="store_true", default=True)
+    sheet_cmd.add_argument("--no-auto-trip", dest="auto_trip", action="store_false")
+
+    sheet_get_cmd = subparsers.add_parser("sheet-get", help="Fetch an already issued leak sheet by batch key/id")
+    sheet_get_cmd.add_argument("--batch-key", required=True, help="Batch key or explicit batch id")
+    sheet_get_cmd.add_argument("--out", default="", help="Write the fetched sheet JSON to this path")
 
     eval_cmd = subparsers.add_parser("eval", help="Run shifted LogSumExp and CUPED uplift evaluation")
     eval_cmd.add_argument("--input", required=True, help="Path to uplift eval JSON")
 
     ledger_cmd = subparsers.add_parser("ledger-verify", help="Verify hash chain and optionally export JSON")
     ledger_cmd.add_argument("--export", default="", help="Optional atomic JSON export path")
+
+    bench_cmd = subparsers.add_parser("bench", help="100k-record replay tail-latency and memory benchmark")
+    bench_cmd.add_argument("--records", type=int, default=100_000, help="Number of replay records")
+    bench_cmd.add_argument("--stations", type=int, default=8, help="Number of leak stations")
+    bench_cmd.add_argument("--runs", type=int, default=11, help="Timed replay runs per implementation")
+
+    fault_cmd = subparsers.add_parser("fault-replay", help="Multi-station replay with one faulty station for isolation drill")
+    fault_cmd.add_argument("--records", type=int, default=8_000, help="Total healthy-station records")
+    fault_cmd.add_argument("--stations", type=int, default=4, help="Number of healthy stations")
+
     return parser
+
+
+def _load_payload(path: str) -> dict[str, object]:
+    raw = json.loads(Path(path).read_text(encoding="utf-8"))
+    if not isinstance(raw, dict):
+        raise ValueError("JSON payload must be an object")
+    return raw
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -116,21 +170,54 @@ def main(argv: Sequence[str] | None = None) -> int:
         elif args.command == "degraded":
             result = _run_degraded(pipeline)
         elif args.command == "assign":
-            raw = json.loads(Path(args.input).read_text(encoding="utf-8"))
-            reqs = raw["requests"] if isinstance(raw, dict) and "requests" in raw else [raw]
+            raw = _load_payload(args.input)
+            reqs = raw["requests"] if isinstance(raw.get("requests"), list) else [raw]
             result = {"assignments": [pipeline.assign_technician(r) for r in reqs]}
-        elif args.command == "breaker-check":
-            raw = json.loads(Path(args.input).read_text(encoding="utf-8"))
+        elif args.command in ("breaker-check", "leak-sheet"):
+            raw = _load_payload(args.input)
+            batch_id = _batch_id_from_raw(raw)
+            auto_trip = bool(raw.get("auto_trip", args.auto_trip if args.command == "leak-sheet" else True))
             result = pipeline.evaluate_airseal_and_breaker(
                 exp_id=str(raw["exp_id"]),
                 observations_raw=raw["airseal_observations"],
-                expected_weights=raw["expected_weights"],
+                expected_weights=raw.get("expected_weights", {}),
                 reference_utc=str(raw["reference_utc"]),
                 srm_counts_override=raw.get("srm_counts"),
-                auto_trip=bool(raw.get("auto_trip", True)),
+                auto_trip=auto_trip,
+                batch_id=batch_id,
+                default_station_id=(
+                    str(raw.get("station_id") or raw.get("station") or "") or None
+                ),
             )
+            if args.command == "breaker-check":
+                _write_review_sheet(result, args.sheet_out, args.sheet_md)
+                print(json.dumps(result, indent=2, ensure_ascii=False))
+            else:
+                sheet = result["leak_sheet"]
+                if args.out:
+                    out_path = Path(args.out)
+                    out_path.parent.mkdir(parents=True, exist_ok=True)
+                    out_path.write_text(
+                        json.dumps(sheet, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+                    )
+                if args.markdown:
+                    md_path = Path(args.markdown)
+                    md_path.parent.mkdir(parents=True, exist_ok=True)
+                    md_path.write_text(render_sheet_markdown(sheet), encoding="utf-8")
+                print(json.dumps(sheet, indent=2, ensure_ascii=False))
+        elif args.command == "sheet-get":
+            sheet = pipeline.get_issued_leak_sheet(args.batch_key)
+            if sheet is None:
+                print(json.dumps({"error": "LEAK_SHEET_NOT_FOUND", "batch_key": args.batch_key},
+                                 ensure_ascii=False))
+                return 3
+            if args.out:
+                out_path = Path(args.out)
+                out_path.parent.mkdir(parents=True, exist_ok=True)
+                out_path.write_text(json.dumps(sheet, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+            print(json.dumps(sheet, indent=2, ensure_ascii=False))
         elif args.command == "eval":
-            raw = json.loads(Path(args.input).read_text(encoding="utf-8"))
+            raw = _load_payload(args.input)
             result = pipeline.evaluate_uplift(raw["control_records"], raw["treatment_records"])
         elif args.command == "ledger-verify":
             verification = pipeline.ledger.verify_chain().to_dict()
@@ -138,11 +225,21 @@ def main(argv: Sequence[str] | None = None) -> int:
                 pipeline.ledger.export_atomic_json(args.export).to_dict() if args.export else None
             )
             result = {"verification": verification, "export": export_res}
+        elif args.command == "bench":
+            result = {"mode": "bench_replay", **benchmark_replay(
+                n=args.records, stations=args.stations, runs=args.runs
+            )}
+        elif args.command == "fault-replay":
+            result = {"mode": "fault_replay", **run_fault_isolation_drill(
+                n_per_station=max(1, args.records // max(1, args.stations)),
+                healthy_stations=args.stations,
+            )}
         else:
             parser.error(f"Unknown command: {args.command}")
             return 2
 
-        print(json.dumps(result, indent=2, ensure_ascii=False))
+        if args.command not in ("breaker-check", "leak-sheet", "sheet-get"):
+            print(json.dumps(result, indent=2, ensure_ascii=False))
         return 0
     finally:
         pipeline.close()

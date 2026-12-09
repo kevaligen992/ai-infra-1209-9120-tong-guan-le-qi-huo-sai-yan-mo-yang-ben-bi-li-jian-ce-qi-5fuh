@@ -1,0 +1,284 @@
+{
+  "description": "Leak inspection scenarios: (A) single air-gun chip spike must not move baseline/trip; (B) zero-rework precision shift with persistent near-zero baseline rise must be detected; (C) one faulty station is isolated from healthy stations.",
+  "exp_id": "EXP_MONEL_MICRON_FIT",
+  "reference_utc": "2026-12-01T00:00:00Z",
+  "control_arm": "ctrl_standard_paste",
+  "expected_weights": {
+    "ctrl_standard_paste": 0.5,
+    "treat_diamond_slurry": 0.5
+  },
+  "batch_id": "BATCH-DRIFT-BREACH-20261130",
+  "auto_trip": true,
+  "airseal_observations": [
+    {
+      "obs_id": "PB-001",
+      "station_id": "LEAK-ST-DRIFT-BREACH",
+      "arm_id": "drift_breach_grind",
+      "recorded_utc": "2026-11-01T09:00:00Z",
+      "chamber_pa": 100000.04,
+      "leak_kpa_per_min": 0.012,
+      "reworked_30d": false
+    },
+    {
+      "obs_id": "PB-002",
+      "station_id": "LEAK-ST-DRIFT-BREACH",
+      "arm_id": "drift_breach_grind",
+      "recorded_utc": "2026-11-02T09:00:00Z",
+      "chamber_pa": 100000.04999999999,
+      "leak_kpa_per_min": 0.018,
+      "reworked_30d": false
+    },
+    {
+      "obs_id": "PB-003",
+      "station_id": "LEAK-ST-DRIFT-BREACH",
+      "arm_id": "drift_breach_grind",
+      "recorded_utc": "2026-11-03T09:00:00Z",
+      "chamber_pa": 100000.04,
+      "leak_kpa_per_min": 0.015,
+      "reworked_30d": false
+    },
+    {
+      "obs_id": "PB-004",
+      "station_id": "LEAK-ST-DRIFT-BREACH",
+      "arm_id": "drift_breach_grind",
+      "recorded_utc": "2026-11-04T09:00:00Z",
+      "chamber_pa": 100000.04999999999,
+      "leak_kpa_per_min": 0.022,
+      "reworked_30d": false
+    },
+    {
+      "obs_id": "PB-005",
+      "station_id": "LEAK-ST-DRIFT-BREACH",
+      "arm_id": "drift_breach_grind",
+      "recorded_utc": "2026-11-05T09:00:00Z",
+      "chamber_pa": 100000.04,
+      "leak_kpa_per_min": 0.01,
+      "reworked_30d": false
+    },
+    {
+      "obs_id": "PB-006",
+      "station_id": "LEAK-ST-DRIFT-BREACH",
+      "arm_id": "drift_breach_grind",
+      "recorded_utc": "2026-11-06T09:00:00Z",
+      "chamber_pa": 100000.04999999999,
+      "leak_kpa_per_min": 0.02,
+      "reworked_30d": false
+    },
+    {
+      "obs_id": "PB-007",
+      "station_id": "LEAK-ST-DRIFT-BREACH",
+      "arm_id": "drift_breach_grind",
+      "recorded_utc": "2026-11-07T09:00:00Z",
+      "chamber_pa": 100000.04,
+      "leak_kpa_per_min": 0.016,
+      "reworked_30d": false
+    },
+    {
+      "obs_id": "PB-008",
+      "station_id": "LEAK-ST-DRIFT-BREACH",
+      "arm_id": "drift_breach_grind",
+      "recorded_utc": "2026-11-08T09:00:00Z",
+      "chamber_pa": 100000.04999999999,
+      "leak_kpa_per_min": 0.024,
+      "reworked_30d": false
+    },
+    {
+      "obs_id": "PB-009",
+      "station_id": "LEAK-ST-DRIFT-BREACH",
+      "arm_id": "drift_breach_grind",
+      "recorded_utc": "2026-11-09T09:00:00Z",
+      "chamber_pa": 100000.04,
+      "leak_kpa_per_min": 0.014,
+      "reworked_30d": false
+    },
+    {
+      "obs_id": "PB-010",
+      "station_id": "LEAK-ST-DRIFT-BREACH",
+      "arm_id": "drift_breach_grind",
+      "recorded_utc": "2026-11-10T09:00:00Z",
+      "chamber_pa": 100000.04999999999,
+      "leak_kpa_per_min": 0.019,
+      "reworked_30d": false
+    },
+    {
+      "obs_id": "PB-011",
+      "station_id": "LEAK-ST-DRIFT-BREACH",
+      "arm_id": "drift_breach_grind",
+      "recorded_utc": "2026-11-11T09:00:00Z",
+      "chamber_pa": 100000.04,
+      "leak_kpa_per_min": 0.017,
+      "reworked_30d": false
+    },
+    {
+      "obs_id": "PB-012",
+      "station_id": "LEAK-ST-DRIFT-BREACH",
+      "arm_id": "drift_breach_grind",
+      "recorded_utc": "2026-11-12T09:00:00Z",
+      "chamber_pa": 100000.04999999999,
+      "leak_kpa_per_min": 0.021,
+      "reworked_30d": false
+    },
+    {
+      "obs_id": "PB-013",
+      "station_id": "LEAK-ST-DRIFT-BREACH",
+      "arm_id": "drift_breach_grind",
+      "recorded_utc": "2026-11-13T09:00:00Z",
+      "chamber_pa": 100000.04,
+      "leak_kpa_per_min": 0.013,
+      "reworked_30d": false
+    },
+    {
+      "obs_id": "PB-014",
+      "station_id": "LEAK-ST-DRIFT-BREACH",
+      "arm_id": "drift_breach_grind",
+      "recorded_utc": "2026-11-14T09:00:00Z",
+      "chamber_pa": 100000.04999999999,
+      "leak_kpa_per_min": 0.022,
+      "reworked_30d": false
+    },
+    {
+      "obs_id": "PB-015",
+      "station_id": "LEAK-ST-DRIFT-BREACH",
+      "arm_id": "drift_breach_grind",
+      "recorded_utc": "2026-11-15T09:00:00Z",
+      "chamber_pa": 100000.04,
+      "leak_kpa_per_min": 0.018,
+      "reworked_30d": false
+    },
+    {
+      "obs_id": "PB-016",
+      "station_id": "LEAK-ST-DRIFT-BREACH",
+      "arm_id": "drift_breach_grind",
+      "recorded_utc": "2026-11-16T09:00:00Z",
+      "chamber_pa": 100000.04999999999,
+      "leak_kpa_per_min": 0.015,
+      "reworked_30d": false
+    },
+    {
+      "obs_id": "PB-017",
+      "station_id": "LEAK-ST-DRIFT-BREACH",
+      "arm_id": "drift_breach_grind",
+      "recorded_utc": "2026-11-17T09:00:00Z",
+      "chamber_pa": 100000.04,
+      "leak_kpa_per_min": 0.02,
+      "reworked_30d": false
+    },
+    {
+      "obs_id": "PB-018",
+      "station_id": "LEAK-ST-DRIFT-BREACH",
+      "arm_id": "drift_breach_grind",
+      "recorded_utc": "2026-11-18T09:00:00Z",
+      "chamber_pa": 100000.04999999999,
+      "leak_kpa_per_min": 0.016,
+      "reworked_30d": false
+    },
+    {
+      "obs_id": "PB-019",
+      "station_id": "LEAK-ST-DRIFT-BREACH",
+      "arm_id": "drift_breach_grind",
+      "recorded_utc": "2026-11-19T09:00:00Z",
+      "chamber_pa": 100000.04,
+      "leak_kpa_per_min": 0.012,
+      "reworked_30d": false
+    },
+    {
+      "obs_id": "PB-020",
+      "station_id": "LEAK-ST-DRIFT-BREACH",
+      "arm_id": "drift_breach_grind",
+      "recorded_utc": "2026-11-20T09:00:00Z",
+      "chamber_pa": 100000.04999999999,
+      "leak_kpa_per_min": 0.019,
+      "reworked_30d": false
+    },
+    {
+      "obs_id": "PB-RISE-01",
+      "station_id": "LEAK-ST-DRIFT-BREACH",
+      "arm_id": "drift_breach_grind",
+      "recorded_utc": "2026-11-21T09:00:00Z",
+      "chamber_pa": 100000.07,
+      "leak_kpa_per_min": 0.24,
+      "reworked_30d": false
+    },
+    {
+      "obs_id": "PB-RISE-02",
+      "station_id": "LEAK-ST-DRIFT-BREACH",
+      "arm_id": "drift_breach_grind",
+      "recorded_utc": "2026-11-22T09:00:00Z",
+      "chamber_pa": 100000.07,
+      "leak_kpa_per_min": 0.29,
+      "reworked_30d": false
+    },
+    {
+      "obs_id": "PB-RISE-03",
+      "station_id": "LEAK-ST-DRIFT-BREACH",
+      "arm_id": "drift_breach_grind",
+      "recorded_utc": "2026-11-23T09:00:00Z",
+      "chamber_pa": 100000.07,
+      "leak_kpa_per_min": 0.34,
+      "reworked_30d": false
+    },
+    {
+      "obs_id": "PB-RISE-04",
+      "station_id": "LEAK-ST-DRIFT-BREACH",
+      "arm_id": "drift_breach_grind",
+      "recorded_utc": "2026-11-24T09:00:00Z",
+      "chamber_pa": 100000.07,
+      "leak_kpa_per_min": 0.39,
+      "reworked_30d": false
+    },
+    {
+      "obs_id": "PB-RISE-05",
+      "station_id": "LEAK-ST-DRIFT-BREACH",
+      "arm_id": "drift_breach_grind",
+      "recorded_utc": "2026-11-25T09:00:00Z",
+      "chamber_pa": 100000.07,
+      "leak_kpa_per_min": 0.44,
+      "reworked_30d": false
+    },
+    {
+      "obs_id": "PB-RISE-06",
+      "station_id": "LEAK-ST-DRIFT-BREACH",
+      "arm_id": "drift_breach_grind",
+      "recorded_utc": "2026-11-26T09:00:00Z",
+      "chamber_pa": 100000.07,
+      "leak_kpa_per_min": 0.49,
+      "reworked_30d": false
+    },
+    {
+      "obs_id": "PB-RISE-07",
+      "station_id": "LEAK-ST-DRIFT-BREACH",
+      "arm_id": "drift_breach_grind",
+      "recorded_utc": "2026-11-27T09:00:00Z",
+      "chamber_pa": 100000.07,
+      "leak_kpa_per_min": 0.53,
+      "reworked_30d": false
+    },
+    {
+      "obs_id": "PB-RISE-08",
+      "station_id": "LEAK-ST-DRIFT-BREACH",
+      "arm_id": "drift_breach_grind",
+      "recorded_utc": "2026-11-28T09:00:00Z",
+      "chamber_pa": 100000.07,
+      "leak_kpa_per_min": 0.57,
+      "reworked_30d": false
+    },
+    {
+      "obs_id": "PB-RISE-09",
+      "station_id": "LEAK-ST-DRIFT-BREACH",
+      "arm_id": "drift_breach_grind",
+      "recorded_utc": "2026-11-29T09:00:00Z",
+      "chamber_pa": 100000.07,
+      "leak_kpa_per_min": 0.6,
+      "reworked_30d": false
+    },
+    {
+      "obs_id": "PB-RISE-10",
+      "station_id": "LEAK-ST-DRIFT-BREACH",
+      "arm_id": "drift_breach_grind",
+      "recorded_utc": "2026-11-30T09:00:00Z",
+      "chamber_pa": 100000.07,
+      "leak_kpa_per_min": 0.63,
+      "reworked_30d": false
+    }
+  ]
+}

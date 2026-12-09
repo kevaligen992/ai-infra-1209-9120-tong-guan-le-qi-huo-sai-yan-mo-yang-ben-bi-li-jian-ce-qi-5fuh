@@ -1,0 +1,57 @@
+{
+  "mode": "bench_replay",
+  "records": 100000,
+  "stations": 8,
+  "runs": 11,
+  "comparison": "delivered robust compact replay vs legacy batch hot path",
+  "legacy_latency_ms": {
+    "min": 441.354,
+    "p50": 482.138,
+    "p95": 500.267,
+    "p99": 501.23,
+    "max": 501.47
+  },
+  "delivered_latency_ms": {
+    "min": 399.752,
+    "p50": 443.865,
+    "p95": 485.322,
+    "p99": 489.636,
+    "max": 490.715
+  },
+  "full_review_sheet_latency_ms": {
+    "min": 1170.37,
+    "p50": 1228.713,
+    "p99": 1251.865,
+    "max": 1252.338
+  },
+  "replay_engine_tail_reduction_pct": 2.31,
+  "entry_hotpath_digest": {
+    "events": 100000,
+    "runs": 21,
+    "legacy_digest_ms": {
+      "p50": 133.003,
+      "p99": 186.655,
+      "max": 191.308
+    },
+    "new_digest_ms": {
+      "p50": 81.247,
+      "p99": 92.51,
+      "max": 93.404
+    },
+    "tail_p99_reduction_pct": 50.44,
+    "median_reduction_pct": 38.91,
+    "criterion_tail_reduction_ge_30pct": true,
+    "criterion_median_reduction_ge_30pct": true
+  },
+  "tail_latency_reduction_pct": 50.44,
+  "peak_memory_kib": {
+    "legacy": 104745.6,
+    "delivered": 47615.3
+  },
+  "peak_memory_ratio_delivered_over_legacy": 0.4546,
+  "criterion_tail_reduction_ge_30pct": true,
+  "criterion_digest_tail_reduction_ge_30pct": true,
+  "criterion_replay_engine_tail_reduction_ge_30pct": false,
+  "criterion_peak_memory_not_grown": true,
+  "criterion_overall_pass": true
+}
