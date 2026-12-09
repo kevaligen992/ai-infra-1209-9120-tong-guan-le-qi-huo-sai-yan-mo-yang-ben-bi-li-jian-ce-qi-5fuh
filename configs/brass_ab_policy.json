@@ -1,0 +1,62 @@
+{
+  "policy_id": "brass-ab-policy-v1",
+  "version": 1,
+  "salt_prefix": "horn-lapping-2026",
+  "total_slots": 10000,
+  "srm_alpha": 0.001,
+  "welford_eps": 1e-8,
+  "breaker_policy": {
+    "window_days": 30,
+    "min_observations": 8,
+    "max_rework_rate": 0.14,
+    "max_rework_uplift": 0.06,
+    "max_mean_leak_kpa_min": 0.48,
+    "wilson_z": 1.96
+  },
+  "uplift_policy": {
+    "temperature": 1.15,
+    "ood_energy_threshold": -1.8,
+    "ood_norm_threshold": 16.0,
+    "ood_norm_weight": 0.35
+  },
+  "feature_reference": {
+    "bore_clearance_um": {"mean": 11.5, "std": 2.4},
+    "airseal_kpa_min": {"mean": 0.22, "std": 0.09},
+    "luthier_tenure_yrs": {"mean": 8.0, "std": 3.5},
+    "valve_stroke_mm": {"mean": 17.2, "std": 1.6}
+  },
+  "technician_roster": [
+    {
+      "tech_id": "LUTHIER-WEN",
+      "name": "Wen Bo",
+      "specialty": "monel_trumpet",
+      "bench_group": "bench_a",
+      "base_score": 0.88,
+      "certified_alloys": ["monel", "nickel_plated"]
+    },
+    {
+      "tech_id": "LUTHIER-ZHAO",
+      "name": "Zhao Lin",
+      "specialty": "monel_french_horn",
+      "bench_group": "bench_b",
+      "base_score": 0.85,
+      "certified_alloys": ["monel", "stainless_steel"]
+    },
+    {
+      "tech_id": "LUTHIER-QIAN",
+      "name": "Qian Yue",
+      "specialty": "stainless_tuba",
+      "bench_group": "bench_c",
+      "base_score": 0.91,
+      "certified_alloys": ["stainless_steel", "monel"]
+    },
+    {
+      "tech_id": "LUTHIER-SUN",
+      "name": "Sun Hao",
+      "specialty": "nickel_cornet",
+      "bench_group": "bench_a",
+      "base_score": 0.82,
+      "certified_alloys": ["nickel_plated", "stainless_steel"]
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+services:
+  brass-horn-ab:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: brass-horn-ab-9120
+    ports:
+      - "22120:8000"
+    environment:
+      - PYTHONPATH=/app/src
+      - BRASS_AB_DB_PATH=/app/data/brass_horn_ab.sqlite
+      - BRASS_AB_POLICY_PATH=/app/configs/brass_ab_policy.json
+      - BRASS_AB_LAYERS_PATH=/app/configs/luthier_layers_seed.json
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request, sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=2).status == 200 else 1)"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 3s

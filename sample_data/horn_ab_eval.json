@@ -1,0 +1,23 @@
+{
+  "description": "Offline A/B uplift evaluation dataset with CUPED covariate and extreme logit calibration samples",
+  "control_records": [
+    {"work_order_id": "C-01", "outcome_seal_score": 0.81, "pre_bore_score": 0.72, "reworked": false, "logits": [1.2, 0.8]},
+    {"work_order_id": "C-02", "outcome_seal_score": 0.78, "pre_bore_score": 0.68, "reworked": false, "logits": [0.9, 1.1]},
+    {"work_order_id": "C-03", "outcome_seal_score": 0.84, "pre_bore_score": 0.76, "reworked": false, "logits": [1.5, 0.7]},
+    {"work_order_id": "C-04", "outcome_seal_score": 0.74, "pre_bore_score": 0.65, "reworked": true, "logits": [0.4, 0.5]},
+    {"work_order_id": "C-05", "outcome_seal_score": 0.80, "pre_bore_score": 0.71, "reworked": false, "logits": [1.1, 0.9]},
+    {"work_order_id": "C-06", "outcome_seal_score": 0.79, "pre_bore_score": 0.70, "reworked": false, "logits": [1.0, 0.8]}
+  ],
+  "treatment_records": [
+    {"work_order_id": "T-01", "outcome_seal_score": 0.91, "pre_bore_score": 0.73, "reworked": false, "logits": [2.2, 0.6]},
+    {"work_order_id": "T-02", "outcome_seal_score": 0.89, "pre_bore_score": 0.69, "reworked": false, "logits": [2.0, 0.7]},
+    {"work_order_id": "T-03", "outcome_seal_score": 0.93, "pre_bore_score": 0.77, "reworked": false, "logits": [2.5, 0.5]},
+    {"work_order_id": "T-04", "outcome_seal_score": 0.87, "pre_bore_score": 0.66, "reworked": false, "logits": [1.8, 0.8]},
+    {"work_order_id": "T-05", "outcome_seal_score": 0.90, "pre_bore_score": 0.71, "reworked": false, "logits": [2.1, 0.6]},
+    {"work_order_id": "T-06", "outcome_seal_score": 0.92, "pre_bore_score": 0.74, "reworked": false, "logits": [2.4, 0.4]}
+  ],
+  "extreme_logit_vectors": [
+    [500.0, 498.5, -500.0],
+    [-500.0, -499.0, -505.0]
+  ]
+}

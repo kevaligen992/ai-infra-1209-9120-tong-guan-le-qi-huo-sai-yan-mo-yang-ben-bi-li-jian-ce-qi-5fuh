@@ -1,0 +1,96 @@
+{
+  "layers": [
+    {
+      "layer_id": "monel_clearance_layer",
+      "alloy_scope": "monel",
+      "mutex_domain": "piston_clearance_bench",
+      "priority_rank": 100,
+      "spec_weight": 0.92,
+      "layer_salt": "salt-monel-clr-v1",
+      "experiments": [
+        {
+          "exp_id": "EXP_MONEL_MICRON_FIT",
+          "version": 1,
+          "status": "ACTIVE",
+          "exp_start_utc": "2026-10-01T00:00:00Z",
+          "exp_end_utc": "2027-01-01T00:00:00Z",
+          "slot_start": 0,
+          "slot_end": 5000,
+          "control_arm": "ctrl_standard_paste",
+          "arms": [
+            {"arm_id": "ctrl_standard_paste", "weight": 0.5, "tech_pool": ["LUTHIER-WEN", "LUTHIER-ZHAO"]},
+            {"arm_id": "treat_diamond_slurry", "weight": 0.5, "tech_pool": ["LUTHIER-ZHAO", "LUTHIER-QIAN"]}
+          ]
+        }
+      ]
+    },
+    {
+      "layer_id": "stainless_finish_layer",
+      "alloy_scope": "stainless_steel",
+      "mutex_domain": "piston_clearance_bench",
+      "priority_rank": 90,
+      "spec_weight": 0.84,
+      "layer_salt": "salt-stainless-fin-v1",
+      "experiments": [
+        {
+          "exp_id": "EXP_SS_HONING_GRIT",
+          "version": 1,
+          "status": "ACTIVE",
+          "exp_start_utc": "2026-10-01T00:00:00Z",
+          "exp_end_utc": "2027-01-01T00:00:00Z",
+          "slot_start": 0,
+          "slot_end": 5000,
+          "control_arm": "ctrl_cerium_oxide",
+          "arms": [
+            {"arm_id": "ctrl_cerium_oxide", "weight": 0.5, "tech_pool": ["LUTHIER-QIAN", "LUTHIER-SUN"]},
+            {"arm_id": "treat_boron_carbide", "weight": 0.5, "tech_pool": ["LUTHIER-QIAN", "LUTHIER-ZHAO"]}
+          ]
+        }
+      ]
+    },
+    {
+      "layer_id": "ultrasonic_wash_layer",
+      "alloy_scope": "all",
+      "mutex_domain": "wash_ortho_domain",
+      "priority_rank": 60,
+      "spec_weight": 0.70,
+      "layer_salt": "salt-ultrasonic-v1",
+      "experiments": [
+        {
+          "exp_id": "EXP_ULTRASONIC_PREWASH",
+          "version": 1,
+          "status": "ACTIVE",
+          "exp_start_utc": "2026-10-01T00:00:00Z",
+          "exp_end_utc": "2027-01-01T00:00:00Z",
+          "slot_start": 0,
+          "slot_end": 10000,
+          "control_arm": "ctrl_solvent_bath",
+          "arms": [
+            {"arm_id": "ctrl_solvent_bath", "weight": 0.5, "tech_pool": ["LUTHIER-WEN", "LUTHIER-SUN"]},
+            {"arm_id": "treat_cavitation_40khz", "weight": 0.5, "tech_pool": ["LUTHIER-WEN", "LUTHIER-QIAN"]}
+          ]
+        }
+      ]
+    }
+  ],
+  "mutex_rules": [
+    {
+      "rule_id": "RULE_MONEL_PRIORITY",
+      "mutex_domain": "piston_clearance_bench",
+      "winning_layer": "monel_clearance_layer",
+      "suppressed_layers": ["stainless_finish_layer"],
+      "priority_rank": 100,
+      "spec_weight": 0.92,
+      "reason": "Monel lapping bench takes precedence over stainless finish when both match"
+    },
+    {
+      "rule_id": "RULE_SS_SECONDARY",
+      "mutex_domain": "piston_clearance_bench",
+      "winning_layer": "stainless_finish_layer",
+      "suppressed_layers": [],
+      "priority_rank": 90,
+      "spec_weight": 0.84,
+      "reason": "Stainless finish runs when monel layer is inactive for the valve alloy"
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "description": "Degraded scenario payload: overlapping windows, SRM allocation skew, 1e5 Pa offset metrics, rework spike triggering breaker, and OOD valve sample",
+  "reference_utc": "2026-11-20T12:00:00Z",
+  "exp_id": "EXP_MONEL_MICRON_FIT",
+  "control_arm": "ctrl_standard_paste",
+  "treatment_arm": "treat_diamond_slurry",
+  "overlapping_windows": [
+    {
+      "exp_id": "EXP_MONEL_MICRON_FIT",
+      "version": 1,
+      "exp_start_utc": "2026-11-01T00:00:00Z",
+      "exp_end_utc": "2026-12-01T00:00:00Z",
+      "slot_start": 0,
+      "slot_end": 5000
+    },
+    {
+      "exp_id": "EXP_MONEL_MICRON_FIT",
+      "version": 2,
+      "exp_start_utc": "2026-11-15T08:00:00+08:00",
+      "exp_end_utc": "2026-12-15T00:00:00Z",
+      "slot_start": 2500,
+      "slot_end": 7500
+    }
+  ],
+  "srm_counts": {
+    "ctrl_standard_paste": 420,
+    "treat_diamond_slurry": 180
+  },
+  "expected_weights": {
+    "ctrl_standard_paste": 0.5,
+    "treat_diamond_slurry": 0.5
+  },
+  "airseal_observations": [
+    {"obs_id": "AS-01", "arm_id": "ctrl_standard_paste", "recorded_utc": "2026-11-10T10:00:00Z", "chamber_pa": 100000.12, "leak_kpa_per_min": 0.19, "reworked_30d": false},
+    {"obs_id": "AS-02", "arm_id": "ctrl_standard_paste", "recorded_utc": "2026-11-12T10:00:00Z", "chamber_pa": 100000.15, "leak_kpa_per_min": 0.21, "reworked_30d": false},
+    {"obs_id": "AS-03", "arm_id": "ctrl_standard_paste", "recorded_utc": "2026-11-14T10:00:00Z", "chamber_pa": 100000.14, "leak_kpa_per_min": 0.20, "reworked_30d": false},
+    {"obs_id": "AS-04", "arm_id": "ctrl_standard_paste", "recorded_utc": "2026-11-16T10:00:00Z", "chamber_pa": 100000.13, "leak_kpa_per_min": 0.22, "reworked_30d": false},
+    {"obs_id": "AS-05", "arm_id": "treat_diamond_slurry", "recorded_utc": "2026-11-15T09:00:00Z", "chamber_pa": 100000.88, "leak_kpa_per_min": 0.62, "reworked_30d": true},
+    {"obs_id": "AS-06", "arm_id": "treat_diamond_slurry", "recorded_utc": "2026-11-16T09:00:00Z", "chamber_pa": 100000.91, "leak_kpa_per_min": 0.65, "reworked_30d": true},
+    {"obs_id": "AS-07", "arm_id": "treat_diamond_slurry", "recorded_utc": "2026-11-17T09:00:00Z", "chamber_pa": 100000.84, "leak_kpa_per_min": 0.59, "reworked_30d": true},
+    {"obs_id": "AS-08", "arm_id": "treat_diamond_slurry", "recorded_utc": "2026-11-18T09:00:00Z", "chamber_pa": 100000.79, "leak_kpa_per_min": 0.55, "reworked_30d": false},
+    {"obs_id": "AS-09", "arm_id": "treat_diamond_slurry", "recorded_utc": "2026-11-19T09:00:00Z", "chamber_pa": 100000.95, "leak_kpa_per_min": 0.71, "reworked_30d": true},
+    {"obs_id": "AS-10", "arm_id": "treat_diamond_slurry", "recorded_utc": "2026-11-19T18:00:00Z", "chamber_pa": 100000.87, "leak_kpa_per_min": 0.63, "reworked_30d": true},
+    {"obs_id": "AS-11", "arm_id": "treat_diamond_slurry", "recorded_utc": "2026-11-20T02:00:00Z", "chamber_pa": 100000.81, "leak_kpa_per_min": 0.58, "reworked_30d": false},
+    {"obs_id": "AS-12", "arm_id": "treat_diamond_slurry", "recorded_utc": "2026-11-20T06:00:00Z", "chamber_pa": 100000.90, "leak_kpa_per_min": 0.67, "reworked_30d": true}
+  ],
+  "ood_request": {
+    "request_id": "WO-OOD-999",
+    "work_order_key": "serial-CONTRABASS-ROTARY-UNKNOWN",
+    "instrument_type": "subcontrabass_experimental",
+    "piston_alloy": "monel",
+    "request_utc": "2026-11-20T11:00:00Z",
+    "features": {
+      "bore_clearance_um": 95.0,
+      "airseal_kpa_min": 4.8,
+      "luthier_tenure_yrs": 0.2,
+      "valve_stroke_mm": 44.0
+    },
+    "arm_logits": {
+      "ctrl_standard_paste": -5.0,
+      "treat_diamond_slurry": -4.9
+    }
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "description": "Nominal workshop dispatch requests for trumpet, euphonium, and tuba piston valve lapping",
+  "requests": [
+    {
+      "request_id": "WO-20261105-001",
+      "work_order_key": "serial-BACH-STRAD-180-43-8821",
+      "instrument_type": "trumpet_bb",
+      "piston_alloy": "monel",
+      "request_utc": "2026-11-05T09:15:00+08:00",
+      "features": {
+        "bore_clearance_um": 12.1,
+        "airseal_kpa_min": 0.24,
+        "luthier_tenure_yrs": 9.0,
+        "valve_stroke_mm": 17.1
+      },
+      "arm_logits": {
+        "ctrl_standard_paste": 1.4,
+        "treat_diamond_slurry": 2.1
+      }
+    },
+    {
+      "request_id": "WO-20261105-002",
+      "work_order_key": "serial-YAMAHA-YEP-642-1042",
+      "instrument_type": "euphonium",
+      "piston_alloy": "stainless_steel",
+      "request_utc": "2026-11-05T10:30:00Z",
+      "features": {
+        "bore_clearance_um": 10.8,
+        "airseal_kpa_min": 0.19,
+        "luthier_tenure_yrs": 7.5,
+        "valve_stroke_mm": 18.0
+      },
+      "arm_logits": {
+        "ctrl_cerium_oxide": 1.6,
+        "treat_boron_carbide": 1.9
+      }
+    },
+    {
+      "request_id": "WO-20261105-003",
+      "work_order_key": "serial-MEINL-WESTON-2145-991",
+      "instrument_type": "tuba_c",
+      "piston_alloy": "monel",
+      "request_utc": "2026-11-05T11:45:00Z",
+      "features": {
+        "bore_clearance_um": 13.0,
+        "airseal_kpa_min": 0.28,
+        "luthier_tenure_yrs": 11.0,
+        "valve_stroke_mm": 18.4
+      },
+      "arm_logits": {
+        "ctrl_standard_paste": 0.9,
+        "treat_diamond_slurry": 1.7
+      }
+    },
+    {
+      "request_id": "WO-20261105-004",
+      "work_order_key": "serial-CONN-VINTAGE-CORNET-552",
+      "instrument_type": "cornet_bb",
+      "piston_alloy": "nickel_plated",
+      "request_utc": "2026-11-05T14:20:00+08:00",
+      "features": {
+        "bore_clearance_um": 11.2,
+        "airseal_kpa_min": 0.21,
+        "luthier_tenure_yrs": 6.5,
+        "valve_stroke_mm": 16.5
+      },
+      "arm_logits": {
+        "ctrl_solvent_bath": 1.2,
+        "treat_cavitation_40khz": 1.5
+      }
+    }
+  ]
+}
